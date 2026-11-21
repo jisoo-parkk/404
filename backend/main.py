@@ -19,6 +19,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
  
 from prompt import SYSTEM_PROMPT, build_user_prompt
+from samples.router import router as samples_router
  
 # 1) 설정
 load_dotenv()
@@ -40,6 +41,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
  
+# 가상 계정(샘플) API: /api/accounts, /api/samples/...
+# ★ 맨 아래 프론트 화면 mount("/") 보다 먼저 붙여야 함
+app.include_router(samples_router)
+
 ALLOWED_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
 MAX_IMAGES = 5
 MAX_SIZE = 5 * 1024 * 1024  # 5MB

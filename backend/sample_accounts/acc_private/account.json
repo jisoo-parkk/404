@@ -1,0 +1,18 @@
+{
+  "account": {
+    "username": "private_sample",
+    "display_name": "비공개 테스트",
+    "is_private": true
+  },
+  "media": [
+    {
+      "id": "acc_private_p01",
+      "media_type": "IMAGE",
+      "caption": "비공개 계정 게시물 #테스트",
+      "timestamp": "2026-10-10T03:00:00+0000",
+      "username": "private_sample",
+      "permalink": "sample://acc_private/p01",
+      "media_url": "images/p01.jpg"
+    }
+  ]
+}

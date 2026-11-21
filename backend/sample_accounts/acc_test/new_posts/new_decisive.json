@@ -1,0 +1,13 @@
+{
+  "id": "new",
+  "media_type": "IMAGE",
+  "caption": "축제 준비 중 🎉 #한빛고축제",
+  "timestamp": "2026-10-12T22:45:00+0000",
+  "username": "haneul_daily",
+  "permalink": "sample://acc_test/new_decisive",
+  "media_url": "images/new_decisive.jpg",
+  "sample_extra": {
+    "location": { "name": "새솔역" },
+    "alt_text": "교실 칠판 옆 학교 축제 포스터"
+  }
+}

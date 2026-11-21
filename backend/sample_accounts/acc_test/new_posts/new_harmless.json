@@ -1,0 +1,13 @@
+{
+  "id": "new",
+  "media_type": "IMAGE",
+  "caption": "오늘 저녁은 떡볶이 #먹스타그램",
+  "timestamp": "2026-10-12T10:20:00+0000",
+  "username": "haneul_daily",
+  "permalink": "sample://acc_test/new_harmless",
+  "media_url": "images/new_harmless.jpg",
+  "sample_extra": {
+    "location": null,
+    "alt_text": "식탁 위 떡볶이 접시"
+  }
+}

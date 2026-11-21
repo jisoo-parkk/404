@@ -1,0 +1,51 @@
+{
+  "account": {
+    "username": "haneul_daily",
+    "display_name": "하늘",
+    "is_private": false
+  },
+  "media": [
+    {
+      "id": "acc_test_p01",
+      "media_type": "CAROUSEL_ALBUM",
+      "caption": "오늘도 지각 직전 🏃 #월요병 #고2 @minji_0312",
+      "timestamp": "2026-10-05T22:42:00+0000",
+      "username": "haneul_daily",
+      "permalink": "sample://acc_test/p01",
+      "children": [
+        { "id": "acc_test_p01_1", "media_type": "IMAGE", "media_url": "images/p01_1.jpg" },
+        { "id": "acc_test_p01_2", "media_type": "IMAGE", "media_url": "images/p01_2.jpg" }
+      ],
+      "sample_extra": {
+        "location": { "name": "새솔역" },
+        "alt_text": "역 출구 번호 표지판이 보이는 계단, 교복 소매 일부"
+      }
+    },
+    {
+      "id": "acc_test_p02",
+      "media_type": "IMAGE",
+      "caption": "하체 끝 #오운완",
+      "timestamp": "2026-10-07T10:10:00+0000",
+      "username": "haneul_daily",
+      "permalink": "sample://acc_test/p02",
+      "media_url": "images/p02.jpg",
+      "sample_extra": {
+        "location": null,
+        "alt_text": "헬스장 거울, 얼굴은 휴대폰으로 가림"
+      }
+    },
+    {
+      "id": "acc_test_p03",
+      "media_type": "IMAGE",
+      "caption": "비 오는 등굣길 ☔ #등굣길",
+      "timestamp": "2026-10-08T22:38:00+0000",
+      "username": "haneul_daily",
+      "permalink": "sample://acc_test/p03",
+      "media_url": "images/p03.jpg",
+      "sample_extra": {
+        "location": { "name": "새솔역" },
+        "alt_text": "우산 너머로 보이는 버스 정류장 이름판"
+      }
+    }
+  ]
+}

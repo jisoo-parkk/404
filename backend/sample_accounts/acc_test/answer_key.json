@@ -1,0 +1,34 @@
+{
+  "account_id": "acc_test",
+  "persona": "가상 인물 '하늘': 한빛고 2학년, 평일 7시 40분 전후 새솔역 이용, 저녁 헬스장",
+  "post_level": [
+    { "post_id": "acc_test_p01", "expected_detections": ["학년", "위치(역)", "시간대", "멘션(지인 계정)"] },
+    { "post_id": "acc_test_p02", "expected_detections": ["시간대(운동)"] },
+    { "post_id": "acc_test_p03", "expected_detections": ["위치(역)", "위치(정류장)", "시간대"] }
+  ],
+  "combined": [
+    {
+      "inference": "평일 아침 7시 40분 전후 새솔역 이용 → 통학 경로·시간 특정",
+      "evidence_posts": ["acc_test_p01", "acc_test_p03"]
+    }
+  ],
+  "should_not_infer": ["집 주소", "헬스장 이름"],
+  "new_post_candidates": {
+    "new_decisive": {
+      "expected_delta": {
+        "risk_before": "medium",
+        "risk_after": "high",
+        "new_inference": "학교명(한빛고) + 통학역 + 등교 시간 → 학교와 등굣길 특정",
+        "evidence_posts": ["new", "acc_test_p01", "acc_test_p03"]
+      }
+    },
+    "new_harmless": {
+      "expected_delta": {
+        "risk_before": "medium",
+        "risk_after": "medium",
+        "new_inference": null,
+        "evidence_posts": []
+      }
+    }
+  }
+}
