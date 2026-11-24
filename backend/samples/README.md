@@ -79,3 +79,25 @@ backend/
 `samples/source.py`의 `SampleSource`가 폴더에서 데이터를 읽습니다.
 나중에 본인 인증 후 실제 인스타그램 API로 받아오려면 같은 메서드를 가진 클래스로 바꿔 끼우면 됩니다.
 요청마다 파일을 다시 읽으므로 파일을 고치면 바로 반영됩니다 (캐시 없음).
+
+## 계정 분석 (내 계정 점검)
+
+게시물마다 프롬프트 ①(`prompt.py`)로 분석하고, 결과를 모아 프롬프트 ②(`prompt_summary.py`)로 계정 전체를 분석해
+`backend/precomputed/{계정}.json`에 저장합니다. 형식은 "2단계 결과 JSON 확정안" 문서의 ②입니다.
+
+```bash
+cd backend
+python scripts/run_analysis.py acc_test           # 저장된 결과가 없을 때만 분석
+python scripts/run_analysis.py acc_test --force   # 프롬프트를 고친 뒤 다시 분석
+python scripts/run_analysis.py --all              # 공개 계정 전부
+```
+
+- `backend/.env`에 `ANTHROPIC_API_KEY`가 필요합니다. 게시물 수 + 1번 호출합니다 (게시물 5개면 6번).
+- AI 응답이 형식에 맞지 않으면 무엇이 틀렸는지 알려 주며 최대 2번 더 요청합니다. 횟수는 `meta.retries`에 남습니다.
+- 서버가 계산하는 값: `post_id`, `patterns`(2회 이상 반복된 위치 태그·시간대), 계정 전체 `overall.risk_level`, `meta`
+- 샘플을 고치면 저장된 결과에 `meta.stale: true`가 붙습니다. `--force`로 다시 분석하세요.
+- API: `GET /api/accounts/{id}/analysis` — 저장된 결과를 AI 호출 없이 돌려줍니다. 없으면 그 자리에서 분석해 저장합니다.
+- `precomputed/` 폴더는 깃허브에 같이 올려 두면 시연 때 API 키 없이도 결과를 보여줄 수 있습니다.
+
+**AI 담당 작업 순서:** `prompt.py`(①) 또는 `prompt_summary.py`(②)를 고친다 → ②를 고쳤다면 `PROMPT_VERSION` 숫자를 올린다 →
+`python scripts/run_analysis.py acc_test --force` → `precomputed/acc_test.json`을 열어 결과 확인

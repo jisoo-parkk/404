@@ -50,6 +50,37 @@ def new_post_candidates(account_id: str):
         raise HTTPException(422, detail=f"샘플 형식 오류: {e}")
 
 
+@router.get("/accounts/{account_id}/analysis")
+def account_analysis(account_id: str):
+    """내 계정 점검 결과 (② 계정 종합 결과).
+
+    저장된 결과(backend/precomputed/)가 있으면 AI 호출 없이 바로 돌려준다.
+    없으면 그 자리에서 분석해 저장한다 (게시물 수 + 1번 호출, 시간이 걸림).
+    샘플이 바뀌어 결과가 오래됐으면 meta.stale = true.
+    """
+    from .analysis import AnalysisError, analyze_account, load_result, save_result
+
+    src = get_source()
+    try:
+        info = src.get_account(account_id)
+    except FileNotFoundError:
+        raise _not_found(account_id)
+    except SampleError as e:
+        raise HTTPException(422, detail=f"샘플 형식 오류: {e}")
+    if info["account"]["is_private"]:
+        raise HTTPException(403, detail="비공개 계정은 분석하지 않아요.")
+
+    saved = load_result(account_id, source=src)
+    if saved is not None:
+        return saved
+    try:
+        result = analyze_account(account_id, source=src)
+    except AnalysisError as e:
+        raise HTTPException(503, detail=f"분석할 수 없어요: {e}")
+    save_result(result)
+    return load_result(account_id, source=src)
+
+
 @router.get("/samples/{account_id}/{rel_path:path}")
 def sample_image(account_id: str, rel_path: str):
     """샘플 사진 (images/, new_posts/images/ 안의 파일만)"""
