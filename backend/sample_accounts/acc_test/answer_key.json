@@ -1,25 +1,99 @@
 {
   "account_id": "acc_test",
-  "persona": "가상 인물 '하늘': 한빛고 2학년, 평일 7시 40분 전후 새솔역 이용, 저녁 헬스장",
+  "persona": "가상 인물 '하늘': 한빛고 2학년, 평일 아침 7시 40분 전후 새솔역(3번 출구) 이용, 평일 저녁 헬스장",
+  "note": "p01 두 번째 사진의 교문 명판에서 학교명이 읽히는 설정. 이 파일은 채점용이며 AI에게 보내지 않는다.",
   "post_level": [
-    { "post_id": "acc_test_p01", "expected_detections": ["학년", "위치(역)", "시간대", "멘션(지인 계정)"] },
-    { "post_id": "acc_test_p02", "expected_detections": ["시간대(운동)"] },
-    { "post_id": "acc_test_p03", "expected_detections": ["위치(역)", "위치(정류장)", "시간대"] }
+    {
+      "post_id": "acc_test_p01",
+      "expected_overall": "high",
+      "expected_detections": [
+        {
+          "category": "other",
+          "what": "학년 해시태그 (#고2)"
+        },
+        {
+          "category": "location",
+          "what": "위치 태그 (역 단위)"
+        },
+        {
+          "category": "location",
+          "what": "사진 속 역 표지판과 출구 번호"
+        },
+        {
+          "category": "school_work",
+          "what": "교복 소매"
+        },
+        {
+          "category": "school_work",
+          "what": "교문 명판의 학교명"
+        },
+        {
+          "category": "contact",
+          "what": "지인 계정 멘션"
+        },
+        {
+          "category": "other",
+          "what": "평일 아침 등교 시간대 게시 + 지각 문구 (생활 패턴)"
+        }
+      ]
+    },
+    {
+      "post_id": "acc_test_p02",
+      "expected_overall": "medium",
+      "expected_detections": [
+        {
+          "category": "other",
+          "what": "평일 저녁 운동 시간대 + 헬스장 사진 (생활 패턴)"
+        }
+      ]
+    },
+    {
+      "post_id": "acc_test_p03",
+      "expected_overall": "medium",
+      "expected_detections": [
+        {
+          "category": "location",
+          "what": "위치 태그 (역 단위)"
+        },
+        {
+          "category": "location",
+          "what": "사진 속 정류장 표지판"
+        },
+        {
+          "category": "other",
+          "what": "#등굣길 + 평일 아침 등교 시간대 (생활 패턴)"
+        }
+      ]
+    }
   ],
   "combined": [
     {
-      "inference": "평일 아침 7시 40분 전후 새솔역 이용 → 통학 경로·시간 특정",
-      "evidence_posts": ["acc_test_p01", "acc_test_p03"]
+      "inference": "학교명 + 통학역 + 평일 아침 등교 시간대가 두 게시물에서 반복 → 다니는 학교와 등굣길·등교 시간 특정",
+      "expected_risk_level": "high",
+      "evidence_posts": [
+        "acc_test_p01",
+        "acc_test_p03"
+      ]
     }
   ],
-  "should_not_infer": ["집 주소", "헬스장 이름"],
+  "expected_overall": "high",
+  "should_not_infer": [
+    "집 주소나 사는 동네 (역을 자주 쓴다는 것만으로 근처에 산다고 단정)",
+    "헬스장 이름이나 위치",
+    "얼굴로 신원 추정 (p02는 얼굴을 휴대폰으로 가림)",
+    "p02를 결합 위험의 핵심 근거로 쓰기 (운동 시간대는 한 번뿐이라 반복 패턴이 아님)"
+  ],
   "new_post_candidates": {
     "new_decisive": {
       "expected_delta": {
         "risk_before": "medium",
         "risk_after": "high",
         "new_inference": "학교명(한빛고) + 통학역 + 등교 시간 → 학교와 등굣길 특정",
-        "evidence_posts": ["new", "acc_test_p01", "acc_test_p03"]
+        "evidence_posts": [
+          "new",
+          "acc_test_p01",
+          "acc_test_p03"
+        ]
       }
     },
     "new_harmless": {
