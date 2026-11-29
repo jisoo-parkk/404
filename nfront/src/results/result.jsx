@@ -1,8 +1,8 @@
 import LevelBadge from "./Level";
 import { ACTION, CATEGORY, LEVEL, certainty, norm } from "../labels";
 
+
 export default function PostResult({ result, showSummary = true }) {
-  // AI가 값을 빼먹거나 null로 보내도 화면이 멈추지 않게 기본값을 채움
   const overall = result.overall ?? {};
   const detections = result.detections ?? [];
   const combined_risks = result.combined_risks ?? [];
