@@ -138,6 +138,6 @@ def parse_json(raw: str) -> dict:
  
 # 6) 프론트 완성본(dist)이 있으면 같은 서버에서 화면도 보여주기
 #    → http://127.0.0.1:8000 에 들어가면 프론트 화면이 뜸
-FRONT_DIST = BASE_DIR.parent / "프론트" / "dist"
+FRONT_DIST = BASE_DIR.parent / "nfront" / "dist"
 if FRONT_DIST.exists():
     app.mount("/", StaticFiles(directory=FRONT_DIST, html=True), name="front")
