@@ -4,9 +4,14 @@
 
 body {
   margin: 0;
-  font-family: "Pretendard", "Noto Sans KR", system-ui, sans-serif;
-  background: #f4f4f5;
-  color: #18181b;
+  font-family: "Chiron Sung HK", "Noto Serif KR", serif;
+  color: #2b1d14;
+  /* 탐정 테마 배경: 갈색 체크 (카멜 바탕 + 밤색 굵은 줄 + 크림색 가는 줄) */
+  background-color: #c49a6c;
+  background-image:
+    linear-gradient(90deg, transparent 0 16px, rgba(243, 230, 207, 0.7) 16px 18px, transparent 18px 34px, rgba(138, 97, 66, 0.55) 34px 45px, rgba(59, 42, 30, 0.7) 45px 51px, rgba(138, 97, 66, 0.55) 51px 62px, transparent 62px 80px, rgba(243, 230, 207, 0.7) 80px 82px, transparent 82px),
+    linear-gradient(0deg, transparent 0 16px, rgba(243, 230, 207, 0.7) 16px 18px, transparent 18px 34px, rgba(138, 97, 66, 0.55) 34px 45px, rgba(59, 42, 30, 0.7) 45px 51px, rgba(138, 97, 66, 0.55) 51px 62px, transparent 62px 80px, rgba(243, 230, 207, 0.7) 80px 82px, transparent 82px);
+  background-size: 96px 96px;
 }
 
 img {

@@ -5,6 +5,7 @@ import PhotoCheck from "./pages/photoCheck";
 import Guide from "./pages/guid";
 import "./App.css";
 import Start from "./pages/Start";
+import { LogoMark } from "./results/Drawings";
 
 const MENUS = [
   { key: "account", label: "계정점검" },
@@ -30,7 +31,8 @@ export default function App() {
 
       <header className="topbar">
         <div className="topbar-inner">
-         <button type="button" className="brand" onClick={() => setStarted(false)}>
+                  <button type="button" className="brand" onClick={() => setStarted(false)}>
+              <LogoMark size={26} />
               게시물 개인정보 분석 서비스
           </button>
           <nav className="menu" aria-label="메뉴">

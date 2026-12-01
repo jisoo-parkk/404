@@ -35,6 +35,7 @@ export default function MyAccounts({ accounts, onAdd, onSelect, onRemove, loadin
                     <span className="last-check">
                       마지막 점검 {new Date(a.lastCheck.at).toLocaleDateString("ko-KR")}{" "}
                       <LevelBadge level={a.lastCheck.level} />
+                      <span className="see-result">결과 보기 →</span>
                     </span>
                   ) : (
                     <span className="sub">아직 점검하지 않았어요</span>

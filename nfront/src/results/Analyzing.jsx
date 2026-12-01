@@ -10,6 +10,7 @@
 // 화면 전체를 덮어서 분석 중에 다른 메뉴로 못 가게 함 (가면 결과가 사라짐)
 // ============================================================
 import { useEffect, useState } from "react";
+import { MagnifierDone, MagnifierTrail, PhotoError } from "./Drawings";
 
 export default function Analyzing({ status, title, hint, error, onRetry, onCancel }) {
   const [progress, setProgress] = useState(0);
@@ -30,7 +31,7 @@ export default function Analyzing({ status, title, hint, error, onRetry, onCance
       <div className="analyzing-box" role="status" aria-live="polite">
         {status === "error" ? (
           <>
-            <span className="analyzing-icon" aria-hidden="true">⚠️</span>
+            <span className="analyzing-icon" aria-hidden="true"><PhotoError /></span>
             <p className="analyzing-title">분석하지 못했어요</p>
             <p className="analyzing-hint">{error}</p>
             <div className="analyzing-buttons">
@@ -45,7 +46,7 @@ export default function Analyzing({ status, title, hint, error, onRetry, onCance
         ) : (
           <>
             <span className={status === "done" ? "analyzing-icon" : "analyzing-icon searching"} aria-hidden="true">
-              {status === "done" ? "✅" : "🔍"}
+                            {status === "done" ? <MagnifierDone /> : <MagnifierTrail />}
             </span>
             <p className="analyzing-title">{status === "done" ? "분석 완료" : title}</p>
             <div className="progress" aria-hidden="true">

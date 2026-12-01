@@ -1,7 +1,10 @@
+import { DetectiveHero } from "../results/Drawings";
+
 export default function Start({ onStart }) {
   return (
     <div className="start-screen">
       <div className="start-box">
+        <DetectiveHero />
         <p className="start-logo">게시물 개인정보 분석 서비스</p>
         <p className="start-desc">
           올리기 전에,

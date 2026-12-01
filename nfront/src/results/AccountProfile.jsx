@@ -23,7 +23,7 @@ export default function AccountProfile({ account, onAnalyze, onBack, loading }) 
         <p className="limit">{notice ?? "비공개 계정이라 점검할 수 없어요."}</p>
       ) : (
         <>
-          <h2>공개 게시물</h2>
+          <h2>공개 게시물 <span className="h2-note">(최신순)</span></h2>
           <div className="post-grid">
             {media.map((post) => (
               <PostCard key={post.id} post={post} label={`게시물 ${numberOf(post.id)}`} />

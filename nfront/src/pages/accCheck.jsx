@@ -51,10 +51,23 @@ export default function AccountCheck() {
   }
 
   // 계정을 골랐을 때: 계정 정보 + 게시물 불러오기
+  // 한 번 점검한 계정(lastCheck 있음)은 [계정 점검하기] 없이 바로 결과 화면으로
+  // (백엔드에 저장된 결과를 다시 불러오는 것이라 AI를 다시 부르지 않음)
   async function selectAccount(accountId) {
     setLoading(true);
     try {
-      setAccount(await getAccount(accountId));
+      const checked = myAccounts.find((a) => a.account_id === accountId)?.lastCheck;
+      const info = await getAccount(accountId);
+      setAccount(info);
+      if (checked) {
+        try {
+          setAnalysis(await getAccountAnalysis(accountId));
+          goStep("result");
+          return;
+        } catch {
+          // 결과를 못 불러오면 게시물 화면으로 (거기서 다시 점검할 수 있음)
+        }
+      }
       goStep("profile");
     } catch (err) {
       toast.error(err.message);

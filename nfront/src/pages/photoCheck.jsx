@@ -4,6 +4,7 @@ import { analyzePhoto } from "../api";
 import PostResult from "../results/result";
 import Checklist from "../results/checkList";
 import Analyzing from "../results/Analyzing";
+import PhotoSlider from "../results/PhotoSlider";
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)); // ms만큼 기다리기
 
@@ -18,12 +19,7 @@ export default function PhotoCheck() {
   const [result, setResult] = useState(null);
   const [phase, setPhase] = useState(null); // 분석 화면: null(안 보임) / "loading" / "done" / "error"
   const [errorMsg, setErrorMsg] = useState("");
-  const resultRef = useRef(null);
-
-  // 결과가 생기면 결과 위치로 스크롤
-  useEffect(() => {
-    if (result) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [result]);
+  // result가 있으면 결과 페이지, 없으면 입력 페이지
 
   const photosRef = useRef(photos);
   useEffect(() => {
@@ -76,19 +72,27 @@ export default function PhotoCheck() {
       await wait(1800);
       setPhase(null);
       setResult(data);
+      window.scrollTo({ top: 0 }); // 결과 페이지 맨 위부터
     } catch (err) {
       setErrorMsg(err.message);
       setPhase("error");
     }
   }
 
+  // 결과 페이지 → 입력 페이지 (고른 사진·글은 그대로 남김)
+  function backToInput() {
+    setResult(null);
+    window.scrollTo({ top: 0 });
+  }
+
+  // 처음부터 다시 (사진·글·체크 전부 지움)
   function reset() {
     photos.forEach((p) => URL.revokeObjectURL(p.url));
     setPhotos([]);
     setText("");
     setAgreed(false);
     setResult(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0 });
   }
 
   return (
@@ -98,6 +102,8 @@ export default function PhotoCheck() {
         <p>올리기 전에, 사진과 글에 담긴 개인정보를 확인해요</p>
       </div>
 
+      {/* ---------- 입력 페이지 ---------- */}
+      {!result && (
       <section className="card">
         {/* 사진 고르기 + 미리보기 */}
         {photos.length > 0 && (
@@ -144,9 +150,27 @@ export default function PhotoCheck() {
         </button>
       </section>
 
+      )}
+
+      {/* ---------- 결과 페이지 ---------- */}
       {result && (
-        <section className="stack" ref={resultRef}>
+        <section className="stack">
+          <button type="button" className="btn-text" onClick={backToInput}>
+            ← 사진·글 다시 고치기
+          </button>
           <h2>분석 결과</h2>
+
+          {/* 분석한 사진과 글 */}
+          <div className="card analyzed">
+            {photos.length > 0 && (
+              <div className="analyzed-photos">
+                <PhotoSlider srcs={photos.map((p) => p.url)} label="분석한" />
+              </div>
+            )}
+            <p className="sub">분석한 사진 {photos.length}장{text.trim() ? " · 게시글 문구" : ""}</p>
+            {text.trim() && <p className="post-caption">{text.trim()}</p>}
+          </div>
+
           <PostResult result={result} />
           <Checklist />
           <button type="button" className="btn-secondary" onClick={reset}>

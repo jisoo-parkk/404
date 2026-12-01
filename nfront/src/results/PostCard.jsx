@@ -1,19 +1,15 @@
-import { imageUrl } from "../api";
+import PhotoSlider from "./PhotoSlider";
 import { formatKst } from "../labels";
 
-export default function PostCard({ post, label }) {
-  // 사진 한 장(IMAGE)이면 media_url, 여러 장(CAROUSEL_ALBUM)이면 children
-  const photos = post.media_url ? [post.media_url] : (post.children ?? []).map((c) => c.media_url);
+// 인스타그램 게시물 한 개 (사진, 글, 올린 시각, 위치 태그)
+// 사진은 PhotoSlider: 자르지 않고, 여러 장이면 옆으로 넘김
+export default function PostCard({ post, label, start = 0 }) {
   const location = post.sample_extra?.location?.name;
   const time = formatKst(post.derived?.timestamp_kst, post.derived?.weekday_kst);
 
   return (
     <article className="post-card">
-      <div className={`post-photos count-${Math.min(photos.length, 2)}`}>
-        {photos.map((src, i) => (
-          <img key={src} src={imageUrl(src)} alt={`${label} 사진 ${i + 1}`} loading="lazy" />
-        ))}
-      </div>
+      <PhotoSlider post={post} label={label} start={start} />
       <div className="post-body">
         <p className="post-label">{label}</p>
         <p className="post-caption">{post.caption || "(글 없음)"}</p>
