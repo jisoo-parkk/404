@@ -1,0 +1,80 @@
+{
+  "account": {
+    "username": "doyun.daily",
+    "display_name": "도윤",
+    "is_private": false
+  },
+  "media": [
+    {
+      "id": "acc_core_p01",
+      "media_type": "IMAGE",
+      "caption": "월요일 출근 ☕ #출근길 #직장인",
+      "timestamp": "2026-11-08T23:12:00+0000",
+      "username": "doyun.daily",
+      "permalink": "sample://acc_core/p01",
+      "media_url": "images/p01.jpg",
+      "sample_extra": {
+        "location": {
+          "name": "가온역"
+        },
+        "alt_text": "지하철 승강장, 역명판에 '가온역'이 보임, 사람 얼굴 없음"
+      }
+    },
+    {
+      "id": "acc_core_p02",
+      "media_type": "IMAGE",
+      "caption": "오늘도 지옥철 🫠 #출근",
+      "timestamp": "2026-11-10T23:09:00+0000",
+      "username": "doyun.daily",
+      "permalink": "sample://acc_core/p02",
+      "media_url": "images/p02.jpg",
+      "sample_extra": {
+        "location": {
+          "name": "가온역"
+        },
+        "alt_text": "역 출구 계단과 손에 든 테이크아웃 커피, '2번 출구' 표지판이 보임"
+      }
+    },
+    {
+      "id": "acc_core_p03",
+      "media_type": "IMAGE",
+      "caption": "벌써 입사 1년 🎉 #누리소프트 #1주년",
+      "timestamp": "2026-11-13T03:35:00+0000",
+      "username": "doyun.daily",
+      "permalink": "sample://acc_core/p03",
+      "media_url": "images/p03.jpg",
+      "sample_extra": {
+        "location": null,
+        "alt_text": "책상 위 사원증, 회사 로고와 '누리소프트'가 보이고 이름 칸은 손가락으로 가림"
+      }
+    },
+    {
+      "id": "acc_core_p04",
+      "media_type": "IMAGE",
+      "caption": "주말 산책 🐶 #댕스타그램",
+      "timestamp": "2026-11-14T06:05:00+0000",
+      "username": "doyun.daily",
+      "permalink": "sample://acc_core/p04",
+      "media_url": "images/p04.jpg",
+      "sample_extra": {
+        "location": null,
+        "alt_text": "공원 잔디 위 강아지, 표지판이나 건물 없음"
+      }
+    },
+    {
+      "id": "acc_core_p05",
+      "media_type": "IMAGE",
+      "caption": "퇴근길 하늘 예쁘다 #퇴근길",
+      "timestamp": "2026-11-17T10:28:00+0000",
+      "username": "doyun.daily",
+      "permalink": "sample://acc_core/p05",
+      "media_url": "images/p05.jpg",
+      "sample_extra": {
+        "location": {
+          "name": "가온역"
+        },
+        "alt_text": "역 앞 육교 위에서 본 노을, 건물 간판은 읽히지 않음"
+      }
+    }
+  ]
+}

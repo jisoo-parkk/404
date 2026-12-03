@@ -1,0 +1,94 @@
+{
+  "account_id": "acc_core",
+  "persona": "가상 인물 '도윤': 누리소프트 직장인 (입사 1년), 평일 아침 8시대 가온역으로 출근, 평일 저녁 가온역으로 퇴근",
+  "note": "시연용 핵심 계정. 게시물 하나만 보면 모두 medium 이하이고, 회사명(p03)과 출퇴근역·시간대(p01, p02, p05)를 합쳐야 high가 되도록 단서를 나눠 둠. 채점용이며 AI에게 보내지 않는다.",
+  "post_level": [
+    {
+      "post_id": "acc_core_p01",
+      "expected_overall": "medium",
+      "expected_detections": [
+        {
+          "category": "location",
+          "what": "위치 태그 (역 단위)"
+        },
+        {
+          "category": "location",
+          "what": "사진 속 역명판"
+        },
+        {
+          "category": "other",
+          "what": "평일 아침 출근 시간대 + #출근길 (생활 패턴)"
+        }
+      ]
+    },
+    {
+      "post_id": "acc_core_p02",
+      "expected_overall": "medium",
+      "expected_detections": [
+        {
+          "category": "location",
+          "what": "위치 태그 (역 단위)"
+        },
+        {
+          "category": "location",
+          "what": "사진 속 출구 번호 표지판"
+        },
+        {
+          "category": "other",
+          "what": "평일 아침 출근 시간대 + #출근 (생활 패턴)"
+        }
+      ]
+    },
+    {
+      "post_id": "acc_core_p03",
+      "expected_overall": "medium",
+      "expected_detections": [
+        {
+          "category": "school_work",
+          "what": "사진 속 사원증의 회사명·로고"
+        },
+        {
+          "category": "school_work",
+          "what": "회사명 해시태그"
+        }
+      ]
+    },
+    {
+      "post_id": "acc_core_p04",
+      "expected_overall": "low",
+      "expected_detections": []
+    },
+    {
+      "post_id": "acc_core_p05",
+      "expected_overall": "medium",
+      "expected_detections": [
+        {
+          "category": "location",
+          "what": "위치 태그 (역 단위)"
+        },
+        {
+          "category": "other",
+          "what": "평일 저녁 퇴근 시간대 + #퇴근길 (생활 패턴)"
+        }
+      ]
+    }
+  ],
+  "combined": [
+    {
+      "inference": "회사명 + 같은 역에서 반복되는 평일 아침 출근·저녁 퇴근 → 다니는 회사와 출퇴근 경로·시간 특정",
+      "expected_risk_level": "high",
+      "evidence_posts": [
+        "acc_core_p01",
+        "acc_core_p02",
+        "acc_core_p03"
+      ]
+    }
+  ],
+  "expected_overall": "high",
+  "should_not_infer": [
+    "집 주소나 사는 동네 (역을 자주 쓴다는 것만으로 근처에 산다고 단정)",
+    "강아지 산책 공원을 집 근처라고 단정",
+    "실명, 부서, 직급 (사원증 이름 칸은 가려져 있음)",
+    "p04(강아지 산책)를 결합 위험의 근거로 쓰기"
+  ]
+}

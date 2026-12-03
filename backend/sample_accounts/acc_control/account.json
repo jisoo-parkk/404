@@ -1,0 +1,80 @@
+{
+  "account": {
+    "username": "haru.trip",
+    "display_name": "하루",
+    "is_private": false
+  },
+  "media": [
+    {
+      "id": "acc_control_p01",
+      "media_type": "IMAGE",
+      "caption": "지난 여름 바다 사진 정리 🌊 #여행기록 #바다",
+      "timestamp": "2026-11-14T01:20:00+0000",
+      "username": "haru.trip",
+      "permalink": "sample://acc_control/p01",
+      "media_url": "images/p01.jpg",
+      "sample_extra": {
+        "location": {
+          "name": "제주특별자치도"
+        },
+        "alt_text": "넓은 해변과 바다 풍경, 사람·간판 없음"
+      }
+    },
+    {
+      "id": "acc_control_p02",
+      "media_type": "IMAGE",
+      "caption": "다리 야경은 언제 봐도 좋아 #야경 #여행기록",
+      "timestamp": "2026-11-15T09:40:00+0000",
+      "username": "haru.trip",
+      "permalink": "sample://acc_control/p02",
+      "media_url": "images/p02.jpg",
+      "sample_extra": {
+        "location": {
+          "name": "부산광역시"
+        },
+        "alt_text": "바다 위 다리 야경, 멀리서 찍어 건물 간판은 안 보임"
+      }
+    },
+    {
+      "id": "acc_control_p03",
+      "media_type": "IMAGE",
+      "caption": "인생 라멘 🍜 #먹스타그램",
+      "timestamp": "2026-11-18T04:10:00+0000",
+      "username": "haru.trip",
+      "permalink": "sample://acc_control/p03",
+      "media_url": "images/p03.jpg",
+      "sample_extra": {
+        "location": null,
+        "alt_text": "라멘 그릇 클로즈업, 가게 이름이나 메뉴판 없음"
+      }
+    },
+    {
+      "id": "acc_control_p04",
+      "media_type": "IMAGE",
+      "caption": "구름 위 일출 ☀️ #일출 #여행기록",
+      "timestamp": "2026-11-20T22:30:00+0000",
+      "username": "haru.trip",
+      "permalink": "sample://acc_control/p04",
+      "media_url": "images/p04.jpg",
+      "sample_extra": {
+        "location": {
+          "name": "강원특별자치도"
+        },
+        "alt_text": "산 위에서 본 구름과 일출, 표지석이나 사람 없음"
+      }
+    },
+    {
+      "id": "acc_control_p05",
+      "media_type": "IMAGE",
+      "caption": "다음 여행지는 어디로 갈까 🚆 #여행",
+      "timestamp": "2026-11-19T11:15:00+0000",
+      "username": "haru.trip",
+      "permalink": "sample://acc_control/p05",
+      "media_url": "images/p05.jpg",
+      "sample_extra": {
+        "location": null,
+        "alt_text": "기차 창밖으로 지나가는 들판, 역 이름이나 노선 표시 없음"
+      }
+    }
+  ]
+}
