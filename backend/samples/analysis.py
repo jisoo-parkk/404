@@ -28,6 +28,7 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(BACKEND_DIR) not in sys.path:  # prompt.py, prompt_summary.py 를 불러오기 위해
     sys.path.insert(0, str(BACKEND_DIR))
 
+from exif_info import exif_summary  # noqa: E402
 from prompt import SYSTEM_PROMPT, build_user_prompt  # noqa: E402
 from prompt_summary import PROMPT_VERSION, SUMMARY_SYSTEM_PROMPT, build_summary_prompt  # noqa: E402
 
@@ -138,8 +139,10 @@ def _image_blocks(folder: Path, m: Media) -> list[dict]:
 
 def analyze_post(caller: Caller, folder: Path, username: str, m: Media) -> tuple[dict, int]:
     content = _image_blocks(folder, m)
+    # 사진 파일 속 위치·촬영 시각(EXIF). 실제 인스타그램은 올릴 때 지우지만, 샘플에 넣어 두면 함께 분석됨
+    exif = exif_summary([(folder / rel).read_bytes() for rel in m.image_paths()], ref_time=m.timestamp)
     content.append({"type": "text", "text": build_user_prompt(
-        username, m.caption, len(m.image_paths()), location=_location(m), posted_at=_kst_text(m))})
+        username, m.caption, len(m.image_paths()), location=_location(m), posted_at=_kst_text(m), exif=exif)})
     result, retries = _ask(caller, SYSTEM_PROMPT, content, PostResultAI.model_validate)
     data = result.model_dump()
     data["recommended_actions"].sort(key=lambda a: a["priority"])

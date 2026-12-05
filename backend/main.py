@@ -1,6 +1,6 @@
 
 # =============================================================
-#  main.py  —  백엔드 서버 (FastAPI)
+#  main.py  —  백엔드 서버 FastAPI
 #  실행:  uvicorn main:app --reload
 #  테스트: 브라우저에서 http://127.0.0.1:8000/docs
 # =============================================================
@@ -18,6 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
  
+from exif_info import exif_summary
 from prompt import SYSTEM_PROMPT, build_user_prompt
 from samples.router import router as samples_router
  
@@ -87,12 +88,14 @@ async def analyze(
  
     # 4) 사진을 클로드가 읽을 수 있는 형태(base64)로 바꾸기
     content = []
+    image_bytes = []  # EXIF(위치·촬영 시각)를 읽기 위해 원본 파일을 모아 둠
     for img in images:
         if img.content_type not in ALLOWED_TYPES:
             raise HTTPException(400, f"{img.filename}: jpg, png, gif, webp만 가능해요.")
         data = await img.read()
         if len(data) > MAX_SIZE:
             raise HTTPException(400, f"{img.filename}: 5MB 이하만 가능해요.")
+        image_bytes.append(data)
         content.append({
             "type": "image",
             "source": {
@@ -102,7 +105,9 @@ async def analyze(
             },
         })
  
-    content.append({"type": "text", "text": build_user_prompt(account, text, len(images))})
+    # 올리기 전 검사라서 게시 시각 대신 "지금"과 촬영 시각을 비교함
+    exif = exif_summary(image_bytes)
+    content.append({"type": "text", "text": build_user_prompt(account, text, len(images), exif=exif)})
  
     # 5) 클로드 API 호출
     try:

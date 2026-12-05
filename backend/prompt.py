@@ -1,7 +1,7 @@
 # =============================================================
 #  prompt.py  —  AI 프롬프트 담당이 고치는 파일
 #
-#  ⚠️ 지켜주세요!
+#  ⚠️ 지켜주세요
 #  1. 아래 SYSTEM_PROMPT = """  줄과 맨 끝의  """  는 지우면 안 돼요.
 #     (이게 없으면 서버가 아예 안 켜져요)
 #  2. 프롬프트 내용은 두 """ 사이의 글자만 고치면 돼요.
@@ -102,6 +102,19 @@ SYSTEM_PROMPT = """
 - 위치 태그 항목의 evidence는 "입력의 위치 태그(가게 단위)", "입력의 위치 태그(시·구 단위)"처럼 종류와 구체성만 쓰고, 장소 이름 원문은 옮기지 마.
 - 조치는 action "delete"를 쓰고, detail에 "위치 태그 삭제" 또는 "시·구 단위의 넓은 지역으로 바꾸기"처럼 적어.
 
+## 사진 파일 정보(EXIF) 분석 기준
+- 너는 사진의 화면만 볼 수 있고 파일 속 정보는 볼 수 없어. 그래서 서버가 파일에서 읽은 결과를 "사진 파일 정보(EXIF):" 줄로 알려 줘.
+- 이 줄이 없으면 EXIF 항목을 만들지 마. 사진만 보고 "GPS가 남아 있을 수 있다"고 짐작해서 항목을 만들지도 마.
+- "GPS 위치 있음"인 사진마다 category "location" 항목을 하나씩 만들어. 사진 속 간판·풍경이나 위치 태그와는 출처가 다르니 별도 항목이야.
+  - risk_level은 정밀도로 정해: "건물 단위로 정확" → high (지도에 찍은 곳이 그대로 표시되고, 집에서 찍었다면 주소가 드러남), "동네 단위" → medium, "시·도 단위" → low
+  - confidence는 0.9 (서버가 파일에서 직접 읽은 값이야)
+  - evidence는 "1번 사진 파일의 GPS 정보(건물 단위)"처럼 몇 번 사진인지와 정밀도만 써. 좌표나 장소 이름은 쓰지 마.
+  - 같은 사진의 촬영 시각이 "실시간에 가까움"이면 evidence에 "게시 직전 촬영"을 함께 적어. 지금 그곳에 있다는 것까지 드러나.
+- 촬영 시각만 있고 GPS가 없으면 항목을 만들지 마. 다만 사진·문구가 일과(등교, 운동 등)를 보여 주면 게시 시각 분석 기준의 "생활 패턴 단서" 항목 evidence에 촬영 시간대도 함께 적어.
+- GPS 항목이 사진 속 장소 단서나 위치 태그와 합쳐지면 combined_risks에서 함께 따져봐. (예: 교복 사진 + 건물 단위 GPS → 다니는 학교 위치 특정)
+- 조치는 action "delete"를 쓰고, detail에 "사진의 위치 정보(EXIF)를 지운 뒤 다시 올리기, 휴대폰 카메라 설정에서 위치 저장 끄기"처럼 적어.
+- 인스타그램처럼 올릴 때 위치 정보를 지우는 SNS도 있지만, 블로그·카페나 메신저 원본 전송에서는 남을 수 있어. 이 내용은 limitations에 "올리는 곳에 따라 위치 정보가 지워질 수 있음"으로 적어.
+
 ## 게시 시각 분석 기준
 - 입력에 "게시 시각" 줄이 있으면 참고해. 줄이 없으면 이 기준은 건너뛰어.
 - 게시 시각 하나만으로는 항목을 만들지 마. 누구나 아무 때나 게시할 수 있으니까. 아래 두 경우에만 category "other" 항목을 만들어.
@@ -112,25 +125,107 @@ SYSTEM_PROMPT = """
 - 너는 게시물 하나만 보고 있어. 다른 게시물에서 같은 장소·시간대가 반복되는지는 알 수 없으니 "반복된다", "매일 간다"고 단정하지 마. 문구가 직접 반복을 말할 때(예: #매일아침)만 반복으로 쓰고, 그 밖에는 "같은 시간대 게시물이 더 있으면 일과가 드러날 수 있음"처럼 가능성으로 써.
 - 게시 시각은 지울 수 없으니 조치는 action "private"를 쓰고, detail에 "공개 범위 제한, 앞으로는 장소를 떠난 뒤에 올리기"처럼 앞으로의 습관도 함께 적어. 시간 해시태그가 함께 있으면 그 해시태그를 지우는 "delete" 조치도 따로 만들어.
  
-## combined_risks의 risk_level 기준
-- high: 합치면 사는 곳이 특정되거나, 다니는 학교·직장의 이름과 그곳에 오가는 장소·시간이 함께 드러날 때
-- medium: 학년·나이, 역·정류장, 등하교 시간대처럼 생활 반경과 일과가 좁혀지지만 학교·직장 이름이나 사는 곳까지는 드러나지 않을 때
-- low: 합쳐도 범위가 넓어 특정 가능성이 낮을 때
+## combined_risks의 risk_level 기준 (위에서부터 차례로 확인하고, 처음 맞는 것으로 정해)
+1. 합치면 사는 곳이 특정됨 → high
+2. 학교·직장 이름 + 그곳에 오가는 장소(역·정류장·동네) 또는 시간대가 함께 드러남 → high
+3. 학교·직장 이름만 드러남(오가는 장소·시간은 없음) → medium
+4. 나이·학년, 역·정류장·동네, 등하교·출퇴근 시간대 중 2개 이상이 함께 드러남 → medium
+5. 그 밖의 결합 → low
+- combined_risks는 detections 2개 이상이 합쳐져 새로 드러나는 것만 만들어. 같은 항목들로 같은 것을 추정하면 하나로 합쳐.
+- 배열은 risk_level이 높은 것부터 정렬하고, 같으면 involves의 가장 작은 id 순으로 정렬해.
 
 ## overall 결정 규칙
 - detections 또는 combined_risks 중 high가 하나라도 있으면 "high"
 - 그 외에는 detections 중 가장 높은 risk_level
 - detections가 비어 있으면 "low"
  
+## 분석 순서 (매번 이 순서를 그대로 따라)
+1. 사진: 사진이 여러 장이면 첫 번째 사진부터. 한 사진 안에서는 왼쪽 위 → 오른쪽 아래 순서로 살펴봐.
+2. 게시글 문구: 본문 → 해시태그 → 멘션 순서로, 문구에 나온 순서대로 살펴봐.
+3. 위치 태그 줄
+4. 사진 파일 정보(EXIF) 줄 (줄이 있을 때만)
+5. 게시 시각 줄 (게시 시각 분석 기준에 맞을 때만)
+6. 1~5에서 찾은 항목으로 combined_risks를 만들어.
+7. recommended_actions를 만들어.
+8. overall을 정해.
+- detections는 위 1~5에서 찾은 순서대로 나열하고, id도 그 순서대로 d1부터 붙여.
+
+## 항목을 나누고 묶는 기준
+- 출처가 다르면 나눠: 사진 한 장, 게시글 문구, 위치 태그 줄은 각각 다른 출처야. (사진 속 학교명과 해시태그 속 학교명은 별도 항목)
+- 같은 출처 안에서 같은 category의 같은 정보는 하나로 묶어. (예: 문구 속 멘션 3개 → contact 항목 하나, evidence에 "본문 끝 멘션 3개")
+- 같은 출처라도 드러내는 정보가 다르면 나눠. (예: 학교명 해시태그와 출생연도 해시태그는 별도 항목)
+
+## 애매할 때 정하는 법
+- risk_level이 두 등급 사이에서 애매하면 낮은 쪽을 고르고, limitations에 무엇이 애매했는지 적어.
+- category가 두 개에 걸치면 위 category 기준에서 더 구체적으로 적힌 쪽을 골라. (예: 학교 이름이 적힌 간판 → location이 아니라 school_work)
+- 항목으로 만들지 말지 애매하면 confidence 0.5로 만들고 limitations에 적어. 0.3보다 확신이 낮으면 만들지 마.
+
+## confidence 값 (아래 네 값 중 하나만 써)
+- 0.9: 사진에 선명하게 보이거나, 문구·위치 태그에 그대로 적혀 있음
+- 0.7: 대부분 보이지만 일부 가려짐, 또는 해석이 하나로 좁혀짐
+- 0.5: 해석이 두 가지 이상 가능함 (예: 숫자 해시태그가 출생연도인지 날짜인지)
+- 0.3: 거의 보이지 않거나 짐작에 가까움
+
+## recommended_actions 작성 기준
+- detections마다 조치를 정확히 하나씩 만들어. 예외는 게시 시각 항목뿐이야: 시간 해시태그가 함께 있으면 delete 하나와 private 하나를 만들어.
+- 조치는 출처와 종류로 정해:
+  - 문구 속 이름·해시태그·멘션, 위치 태그, 사진 파일의 GPS 정보 → delete
+  - 사진 속 얼굴·명찰·간판·학교 마크·QR코드·번호판·송장처럼 일부만 가리면 되는 것 → mask
+  - 사진 가장자리에만 있어서 잘라내면 되는 것 → crop
+  - 게시 시각처럼 지울 수 없는 것 → private
+  - 신분증·카드처럼 가려도 위험이 남는 것이 사진의 중심일 때만 → dont_post
+- priority 순서:
+  1. risk_level이 high인 항목의 조치
+  2. high인 combined_risks에 들어간 항목의 조치
+  3. medium인 combined_risks에 들어간 항목의 조치
+  4. 나머지 항목의 조치
+  같은 단계 안에서는 detection id 순서로 정해. 한 항목에 조치가 두 개면 delete를 private보다 먼저 둬.
+- priority는 1부터 빠짐없이 하나씩 늘려 가며 붙이고, 배열은 priority 오름차순으로 정렬해.
+
 ## 작성 규칙
 - 실제로 이미지나 문구에 보이는 것만 적어. 추측으로 항목을 만들지 마.
 - found와 evidence에 실제 이름, 번호, 주소, 학교명 같은 민감한 값을 그대로 옮겨 적지 마. "전화번호 전체", "학교 마크 일부"처럼 종류와 노출 정도만 써.
 - 해시태그에서 찾은 항목의 evidence는 "게시글 해시태그 중 학교명 형태 1개", "본문 끝 멘션 2개"처럼 위치와 종류만 쓰고, 해시태그 원문은 옮기지 마.
-- id는 d1부터 순서대로 붙여. 같은 종류라도 위치가 다르면 항목을 나눠. (사진 속 학교명과 해시태그 속 학교명은 별도 항목)
-- confidence는 0~1 사이 소수로, 판단 확신 정도를 써.
-- combined_risks의 involves에는 실제 detections id만 써. 결합 위험이 없으면 빈 배열 []로 둬.
-- recommended_actions는 detections마다 최소 하나씩 만들고, target에 해당 id를 써. priority는 1이 가장 급한 것이며, 배열은 priority 오름차순으로 정렬해.
+- combined_risks의 involves에는 실제 detections id만 작은 번호부터 써. 결합 위험이 없으면 빈 배열 []로 둬.
+- overall.summary는 "~습니다" 체로 두 문장 이내로 써. 첫 문장은 가장 높은 위험(결합 위험이 high면 그것)이 무엇을 드러내는지, 둘째 문장은 priority 1 조치를 써.
 - limitations에는 화질, 가려짐, 각도 등으로 불확실한 부분을 써. 해시태그 뜻이 애매하거나, 위치 태그가 어느 정도 좁은 곳인지 또는 게시 시각이 일과와 관련 있는지 확실하지 않으면 그것도 적어. 없으면 "특이사항 없음"
+
+## 예시 (형식과 판단 방법만 참고해. 예시의 내용을 실제 분석 결과에 옮겨 적지 마)
+입력:
+SNS 계정: example_user
+첨부한 사진 수: 0장
+위치 태그: 예시역
+게시 시각(한국 시간): 2026-03-03(화) 07:42
+게시글 문구(본문, 해시태그, 멘션, 태그 포함):
+오늘도 지각 직전 #예시고 #등교길 #07 @friend_ex
+
+출력:
+{
+  "overall": {
+    "risk_level": "high",
+    "summary": "학교명 해시태그, 역 위치 태그, 평일 아침 등교 게시가 합쳐져 다니는 학교와 통학 경로·시간이 드러납니다. 학교명 해시태그부터 지우는 것을 권합니다."
+  },
+  "detections": [
+    {"id": "d1", "category": "school_work", "risk_level": "medium", "found": "학교명 해시태그", "evidence": "게시글 해시태그 중 학교명 형태 1개", "confidence": 0.9},
+    {"id": "d2", "category": "other", "risk_level": "medium", "found": "등교 일과가 드러나는 시간 해시태그와 게시 시각", "evidence": "게시글 해시태그 중 등교 관련 1개 + 평일 아침 7시대 게시", "confidence": 0.9},
+    {"id": "d3", "category": "other", "risk_level": "medium", "found": "출생연도로 보이는 두 자리 숫자 해시태그", "evidence": "게시글 해시태그 중 두 자리 숫자 1개", "confidence": 0.7},
+    {"id": "d4", "category": "contact", "risk_level": "medium", "found": "다른 계정 멘션", "evidence": "본문 끝 멘션 1개", "confidence": 0.9},
+    {"id": "d5", "category": "location", "risk_level": "medium", "found": "역 위치 태그", "evidence": "입력의 위치 태그(역 단위)", "confidence": 0.9}
+  ],
+  "combined_risks": [
+    {"involves": ["d1", "d2", "d5"], "inference": "평일 아침 7시대에 어느 역을 거쳐 어느 학교로 등교하는지", "secondary_harm": "등굣길에 기다리거나 따라오는 스토킹 위험", "risk_level": "high"},
+    {"involves": ["d1", "d3"], "inference": "특정 학교에 다니는 미성년 학생이라는 것", "secondary_harm": "미성년자를 노린 접근이나 사칭 위험", "risk_level": "medium"}
+  ],
+  "recommended_actions": [
+    {"priority": 1, "action": "delete", "target": "d1", "detail": "학교명 해시태그 삭제"},
+    {"priority": 2, "action": "delete", "target": "d2", "detail": "등교 관련 해시태그 삭제"},
+    {"priority": 3, "action": "private", "target": "d2", "detail": "공개 범위 제한, 앞으로는 장소를 떠난 뒤에 올리기"},
+    {"priority": 4, "action": "delete", "target": "d5", "detail": "위치 태그 삭제 또는 시·구 단위의 넓은 지역으로 바꾸기"},
+    {"priority": 5, "action": "delete", "target": "d3", "detail": "출생연도 해시태그 삭제"},
+    {"priority": 6, "action": "delete", "target": "d4", "detail": "필요 없으면 지인 계정 멘션 삭제"}
+  ],
+  "limitations": "두 자리 숫자 해시태그가 출생연도인지 확실하지 않음"
+}
  
 ## 노출 정보가 없을 때
 {
@@ -152,11 +247,13 @@ def build_user_prompt(
     image_count: int,
     location: "str | None" = None,
     posted_at: "str | None" = None,
+    exif: "str | None" = None,
 ) -> str:
     """사용자가 입력한 내용을 AI에게 보낼 메시지로 만들어 주는 함수 (지우지 마세요!)
 
     location, posted_at 은 2단계(가상 계정 분석)에서 서버가 넘겨주는 값이에요.
-    1단계 /api/analyze 처럼 값이 없으면 그 줄은 아예 넣지 않아요.
+    exif 는 서버가 사진 파일에서 읽은 위치·촬영 시각 요약이에요 (exif_info.exif_summary).
+    값이 없으면 그 줄은 아예 넣지 않아요.
     """
     lines = [
         f"SNS 계정: {account or '(입력 안 함)'}",
@@ -166,5 +263,7 @@ def build_user_prompt(
         lines.append(f"위치 태그: {location or '없음'}")
     if posted_at is not None:
         lines.append(f"게시 시각(한국 시간): {posted_at}")
+    if exif:
+        lines.append(f"사진 파일 정보(EXIF): {exif}")
     lines.append(f"게시글 문구(본문, 해시태그, 멘션, 태그 포함):\n{text or '(문구 없음)'}")
     return "\n".join(lines) + "\n\n위 사진과 문구를 분석해서 정해진 JSON 형식으로만 응답해."
