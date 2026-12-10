@@ -44,7 +44,7 @@ export default function App() {
       <header className="topbar">
         <div className="topbar-inner">
           <button type="button" className="brand" onClick={() => scrollToSection("intro")}>
-            <LogoMark size={26} />
+            <LogoMark size={34} />
             <span className="brand-name">
               게시물 개인정보 분석
               <small>SNS Privacy Check</small>
@@ -97,7 +97,7 @@ export default function App() {
       <footer className="site-footer">
         <div className="footer-inner">
           <div className="footer-brand">
-            <LogoMark size={28} />
+            <LogoMark size={28} onDark />
             <strong>게시물 개인정보 분석 서비스</strong>
           </div>
           <p>본인 계정·본인 게시물만 점검해요 · 올린 사진은 분석에만 쓰고 저장하지 않아요</p>
