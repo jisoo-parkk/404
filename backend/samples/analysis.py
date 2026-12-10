@@ -55,11 +55,6 @@ def model_name() -> str:
     return os.getenv("CLAUDE_MODEL", "claude-sonnet-5-5")
 
 
-def temperature() -> float:
-    """0이면 같은 입력에 최대한 같은 결과 (일관성). .env 의 CLAUDE_TEMPERATURE 로 바꿀 수 있음."""
-    return float(os.getenv("CLAUDE_TEMPERATURE", "0"))
-
-
 def anthropic_caller() -> Caller:
     """실제 Claude API 호출 (main.py 의 /api/analyze 와 같은 방식)."""
     if not os.getenv("ANTHROPIC_API_KEY"):
@@ -75,8 +70,9 @@ def anthropic_caller() -> Caller:
 
     def call(system: str, messages: list) -> str:
         try:
-            resp = client.messages.create(model=model_name(), max_tokens=4000, temperature=temperature(),
-                                          system=system, messages=messages)
+            # 참고: 최신 Claude API는 temperature 설정을 받지 않아요 (보내면 오류).
+            # 그래서 일관성은 프롬프트 규칙(분석 순서·판단 사다리·확신도 고정)과 반복 실행 검증으로 확보해요.
+            resp = client.messages.create(model=model_name(), max_tokens=4000, system=system, messages=messages)
         except anthropic.AnthropicError as e:
             raise AnalysisError(f"Claude API 오류: {e}")
         return "".join(b.text for b in resp.content if b.type == "text")
@@ -269,7 +265,6 @@ def analyze_account(account_id: str, caller: Optional[Caller] = None,
             "prompt_version": PROMPT_VERSION,
             "post_prompt_version": POST_PROMPT_VERSION,
             "model": model_name(),
-            "temperature": temperature(),
             "retries": retries,
             "source_fingerprint": source_fingerprint(folder),
         },

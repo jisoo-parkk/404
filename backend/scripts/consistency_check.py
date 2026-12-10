@@ -78,9 +78,8 @@ def report(account_id: str, runs: list[dict]) -> None:
     print(f"계정 종합: {' / '.join(LEVEL_KO.get(x, x) for x in overall)}  →  "
           f"{'같음' if len(set(overall)) == 1 else '다름!'} / 정답 {LEVEL_KO.get(key.get('expected_overall'), '-') if key else '-'}")
     print(f"결합 위험 개수: {combined}  (정답 {len(key.get('combined', [])) if key else '-'}개)")
-    temps = {r.get("meta", {}).get("temperature") for r in runs}
     vers = {(r.get("meta", {}).get("post_prompt_version"), r.get("meta", {}).get("prompt_version")) for r in runs}
-    print(f"설정: temperature {temps}, 프롬프트 {vers}")
+    print(f"프롬프트 버전: {vers}")
 
     print("\n[보고서용 요약]")
     print(f"- 게시물 위험도가 {n}번 모두 같은 비율: {same_posts}/{len(post_ids)}")
