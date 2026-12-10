@@ -29,6 +29,8 @@ load_dotenv()
 # ★ False = 진짜 Claude API 로 분석 (나중에 API 키 넣고 바꾸기)
 USE_MOCK = False
 MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-5-5")
+# 같은 사진이면 결과가 최대한 같게 나오도록 0 (무작위성 최소)
+TEMPERATURE = float(os.getenv("CLAUDE_TEMPERATURE", "0"))
 BASE_DIR = Path(__file__).resolve().parent
  
 # 2) 서버 만들기
@@ -115,6 +117,7 @@ async def analyze(
         response = client.messages.create(
             model=MODEL,
             max_tokens=4000,
+            temperature=TEMPERATURE,
             system=SYSTEM_PROMPT,
             messages=[{"role": "user", "content": content}],
         )

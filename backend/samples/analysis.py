@@ -29,7 +29,7 @@ if str(BACKEND_DIR) not in sys.path:  # prompt.py, prompt_summary.py 를 불러�
     sys.path.insert(0, str(BACKEND_DIR))
 
 from exif_info import exif_summary  # noqa: E402
-from prompt import SYSTEM_PROMPT, build_user_prompt  # noqa: E402
+from prompt import POST_PROMPT_VERSION, SYSTEM_PROMPT, build_user_prompt  # noqa: E402
 from prompt_summary import PROMPT_VERSION, SUMMARY_SYSTEM_PROMPT, build_summary_prompt  # noqa: E402
 
 MAX_RETRIES = 2  # 형식이 깨지면 최대 2번 더 요청 (총 3번)
@@ -55,6 +55,11 @@ def model_name() -> str:
     return os.getenv("CLAUDE_MODEL", "claude-sonnet-5-5")
 
 
+def temperature() -> float:
+    """0이면 같은 입력에 최대한 같은 결과 (일관성). .env 의 CLAUDE_TEMPERATURE 로 바꿀 수 있음."""
+    return float(os.getenv("CLAUDE_TEMPERATURE", "0"))
+
+
 def anthropic_caller() -> Caller:
     """실제 Claude API 호출 (main.py 의 /api/analyze 와 같은 방식)."""
     if not os.getenv("ANTHROPIC_API_KEY"):
@@ -70,7 +75,8 @@ def anthropic_caller() -> Caller:
 
     def call(system: str, messages: list) -> str:
         try:
-            resp = client.messages.create(model=model_name(), max_tokens=4000, system=system, messages=messages)
+            resp = client.messages.create(model=model_name(), max_tokens=4000, temperature=temperature(),
+                                          system=system, messages=messages)
         except anthropic.AnthropicError as e:
             raise AnalysisError(f"Claude API 오류: {e}")
         return "".join(b.text for b in resp.content if b.type == "text")
@@ -261,7 +267,9 @@ def analyze_account(account_id: str, caller: Optional[Caller] = None,
         "meta": {
             "generated_at": datetime.now(KST).isoformat(timespec="seconds"),
             "prompt_version": PROMPT_VERSION,
+            "post_prompt_version": POST_PROMPT_VERSION,
             "model": model_name(),
+            "temperature": temperature(),
             "retries": retries,
             "source_fingerprint": source_fingerprint(folder),
         },
