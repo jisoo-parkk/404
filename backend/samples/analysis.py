@@ -62,6 +62,9 @@ def model_name() -> str:
     return os.getenv("CLAUDE_MODEL", "claude-sonnet-5-5")
 
 
+LAST_STOP: dict = {}  # 마지막으로 비정상 종료된 응답의 stop_reason (진단용)
+
+
 def anthropic_caller() -> Caller:
     """실제 Claude API 호출 (main.py 의 /api/analyze 와 같은 방식)."""
     if not os.getenv("ANTHROPIC_API_KEY"):
@@ -79,10 +82,15 @@ def anthropic_caller() -> Caller:
         try:
             # 참고: 최신 Claude API는 temperature 설정을 받지 않아요 (보내면 오류).
             # 그래서 일관성은 프롬프트 규칙(분석 순서·판단 사다리·확신도 고정)과 반복 실행 검증으로 확보해요.
-            resp = client.messages.create(model=model_name(), max_tokens=4000, system=system, messages=messages)
+            # 게시물이 많은 계정은 종합 분석 응답이 길어서 넉넉하게 둠
+            resp = client.messages.create(model=model_name(), max_tokens=8000, system=system, messages=messages)
         except anthropic.AnthropicError as e:
             raise AnalysisError(f"Claude API 오류: {e}")
-        return "".join(b.text for b in resp.content if b.type == "text")
+        text = "".join(b.text for b in resp.content if b.type == "text")
+        # 형식 오류가 났을 때 원인을 알 수 있게, 응답이 끝난 이유를 함께 남김
+        if resp.stop_reason not in ("end_turn", "stop_sequence"):
+            LAST_STOP["reason"] = resp.stop_reason
+        return text
 
     return call
 
@@ -116,6 +124,13 @@ def _ask(caller: Caller, system: str, content, check: Callable[[dict], BaseModel
             return check(_parse_json(raw)), attempt
         except (ValueError, ValidationError) as e:  # json.JSONDecodeError 는 ValueError
             last_error = _short_error(e)
+            stop = LAST_STOP.pop("reason", None)
+            if stop:
+                last_error += f" (응답 종료 이유: {stop})"
+            if not raw.strip():
+                last_error += " (빈 응답)"
+            elif "{" not in raw:
+                last_error += f" (응답 앞부분: {raw.strip()[:80]!r})"
             messages = messages + [
                 {"role": "assistant", "content": raw or "(빈 응답)"},
                 {"role": "user", "content": f"이전 응답이 정해진 형식에 맞지 않았어: {last_error}\n같은 형식의 JSON 하나만 다시 출력해."},
