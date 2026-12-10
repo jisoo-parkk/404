@@ -1,5 +1,6 @@
 import Checklist from "../results/checkList";
 import { ACTION, LEVEL } from "../labels";
+import { LogoMark } from "../results/Drawings";
 
 // 위험도 설명 (AI 프롬프트의 기준과 같게)
 const LEVEL_HELP = {
@@ -7,6 +8,14 @@ const LEVEL_HELP = {
   medium: "다른 정보와 합쳐지면 누구인지 알 수 있어요. (학교, 동네 간판, 교복, 위치 태그 등)",
   low: "보이긴 하지만 누구인지 알기는 어려워요. (흐린 얼굴, 일부만 보이는 글자 등)",
 };
+
+// 우리 서비스가 개인정보를 다루는 방식
+const PRIVACY = [
+  { title: "사진은 저장하지 않아요", desc: "사진점검에 올린 사진은 분석에만 쓰고 서버에 남기지 않아요." },
+  { title: "위치 좌표는 AI에 보내지 않아요", desc: "사진 속 GPS는 '동네 단위' 같은 정밀도로만 바꿔서 전달해요." },
+  { title: "본인 게시물만 점검해요", desc: "본인 계정·본인 게시물인지 확인한 뒤에만 분석해요." },
+  { title: "사람을 알아보지 않아요", desc: "사진 속 사람이 누구인지는 판단하지도, 알려 주지도 않아요." },
+];
 
 // 수정 방법 설명
 const ACTION_HELP = {
@@ -47,15 +56,33 @@ export default function Guide() {
         ))}
       </section>
 
-      <section className="card">
-        <h3>고치는 방법</h3>
-        {Object.keys(ACTION).map((key) => (
-          <div key={key} className="guide-row">
-            <strong className="guide-key">{ACTION[key]}</strong>
-            <p>{ACTION_HELP[key]}</p>
+      <div className="guide-col">
+        <section className="card">
+          <h3>고치는 방법</h3>
+          {Object.keys(ACTION).map((key) => (
+            <div key={key} className="guide-row">
+              <strong className="guide-key">{ACTION[key]}</strong>
+              <p>{ACTION_HELP[key]}</p>
+            </div>
+          ))}
+        </section>
+
+        {/* 우리 서비스가 개인정보를 다루는 방식 */}
+        <section className="card privacy-card">
+          <div className="privacy-head">
+            <LogoMark size={36} />
+            <h3>개인정보는 이렇게 다뤄요</h3>
           </div>
-        ))}
-      </section>
+          <ul className="privacy-list">
+            {PRIVACY.map((item) => (
+              <li key={item.title}>
+                <strong>{item.title}</strong>
+                <span>{item.desc}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
 
       <Checklist />
     </div>

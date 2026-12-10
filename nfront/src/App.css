@@ -454,3 +454,16 @@ textarea::placeholder, .text-input::placeholder { color: #b0b8c1; }
 /* 바닥글 */
 [data-theme="detective"] .site-footer { background: #121830; }
 [data-theme="detective"] .footer-bottom { border-top-color: #263055; }
+
+/* 가이드: 왼쪽 아래 칸 (고치는 방법 + 개인정보 카드) */
+.guide-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.privacy-card { flex: 1; background: #fffbea; border-color: #f4e3a6; }
+.privacy-head { display: flex; align-items: center; gap: 12px; }
+#guide .privacy-card h3 { padding-bottom: 0; margin: 0; border-bottom: none; }
+.privacy-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+.privacy-list li { display: flex; flex-direction: column; gap: 6px; padding-left: 14px; border-left: 2px solid rgba(224, 49, 49, 0.55); }
+.privacy-list strong { align-self: flex-start; font-size: 15px; color: var(--ink); background: linear-gradient(transparent 55%, #f4c95d 55%); padding: 0 2px; }
+.privacy-list span { font-size: 14px; line-height: 1.6; color: var(--text); }
+@media (max-width: 760px) {
+  .privacy-list { grid-template-columns: 1fr; }
+}
