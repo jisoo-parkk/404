@@ -109,3 +109,26 @@ def test_broken_json_message(client, sample_dir):
     (sample_dir / "acc_test/account.json").write_text('{"account": {"username": "x",}', encoding="utf-8")
     info = next(a for a in client.get("/api/accounts").json()["accounts"] if a["account_id"] == "acc_test")
     assert "JSON 문법 오류" in info["error"]
+
+
+def test_text_posts(client, sample_dir):
+    # 글만 있는 게시물(TEXT): 사진 없이도 통과, 목록 썸네일은 사진 있는 게시물 중 최신
+    accs = {a["account_id"]: a for a in client.get("/api/accounts").json()["accounts"]}
+    assert accs["acc_text"]["valid"] and accs["acc_text"]["thumbnail_url"].endswith("/images/p06.jpg")
+    media = client.get("/api/accounts/acc_text").json()["media"]
+    text_post = next(m for m in media if m["id"] == "acc_text_p08")
+    assert text_post["media_type"] == "TEXT" and text_post["derived"]["image_count"] == 0
+
+    # 글만 있는 계정이면 썸네일 없음
+    path = sample_dir / "acc_text" / "account.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["media"] = [m for m in data["media"] if m["media_type"] == "TEXT"]
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    accs = {a["account_id"]: a for a in client.get("/api/accounts").json()["accounts"]}
+    assert accs["acc_text"]["valid"] and accs["acc_text"]["thumbnail_url"] is None
+
+    # TEXT에 사진 주소를 넣거나 글이 비어 있으면 형식 오류
+    data["media"][0]["media_url"] = "images/x.jpg"
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    accs = {a["account_id"]: a for a in client.get("/api/accounts").json()["accounts"]}
+    assert not accs["acc_text"]["valid"] and "TEXT" in accs["acc_text"]["error"]

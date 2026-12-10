@@ -1,0 +1,109 @@
+{
+  "account": {
+    "username": "jinnie.txt",
+    "is_private": false,
+    "display_name": "진이"
+  },
+  "media": [
+    {
+      "id": "acc_text_p01",
+      "media_type": "TEXT",
+      "caption": "1교시 또 지각 직전… 해솔대 정문 언덕은 대체 누가 만든 거야",
+      "timestamp": "2026-11-01T23:47:00+0000",
+      "username": "jinnie.txt",
+      "permalink": "sample://acc_text/p01",
+      "sample_extra": {
+        "location": null,
+        "alt_text": null
+      }
+    },
+    {
+      "id": "acc_text_p02",
+      "media_type": "TEXT",
+      "caption": "알바 끝나고 집 가는 길\n오늘 손님 왜 이렇게 많았냐 진짜",
+      "timestamp": "2026-11-04T13:16:00+0000",
+      "username": "jinnie.txt",
+      "permalink": "sample://acc_text/p02",
+      "sample_extra": {
+        "location": null,
+        "alt_text": null
+      }
+    },
+    {
+      "id": "acc_text_p03",
+      "media_type": "IMAGE",
+      "caption": "주말 알바 중 몰래 한 컷 ☕ 오늘 라떼아트 처음 성공함",
+      "timestamp": "2026-11-07T05:23:00+0000",
+      "username": "jinnie.txt",
+      "permalink": "sample://acc_text/p03",
+      "media_url": "images/p03.jpg",
+      "sample_extra": {
+        "location": {
+          "name": "담소커피 누리점"
+        },
+        "alt_text": "카페 카운터 위 라떼아트 커피잔"
+      }
+    },
+    {
+      "id": "acc_text_p04",
+      "media_type": "TEXT",
+      "caption": "누리동 사는 사람은 알 텐데 우리 집 앞 편의점 또 문 닫음 ㅋㅋ",
+      "timestamp": "2026-11-12T14:41:00+0000",
+      "username": "jinnie.txt",
+      "permalink": "sample://acc_text/p04",
+      "sample_extra": {
+        "location": null,
+        "alt_text": null
+      }
+    },
+    {
+      "id": "acc_text_p05",
+      "media_type": "TEXT",
+      "caption": "잔잔한 노래 추천 좀 해 주세요\n요즘 같은 것만 계속 들음",
+      "timestamp": "2026-11-14T07:08:00+0000",
+      "username": "jinnie.txt",
+      "permalink": "sample://acc_text/p05",
+      "sample_extra": {
+        "location": null,
+        "alt_text": null
+      }
+    },
+    {
+      "id": "acc_text_p06",
+      "media_type": "IMAGE",
+      "caption": "월요일 1교시 출석 완료 #등교",
+      "timestamp": "2026-11-15T23:52:00+0000",
+      "username": "jinnie.txt",
+      "permalink": "sample://acc_text/p06",
+      "media_url": "images/p06.jpg",
+      "sample_extra": {
+        "location": null,
+        "alt_text": "대학교 정문 표지석"
+      }
+    },
+    {
+      "id": "acc_text_p07",
+      "media_type": "TEXT",
+      "caption": "목요일 저녁 6시~10시 알바 대타 구해요 ㅠ\n담소커피 누리점이고 DM 주세요",
+      "timestamp": "2026-11-18T13:05:00+0000",
+      "username": "jinnie.txt",
+      "permalink": "sample://acc_text/p07",
+      "sample_extra": {
+        "location": null,
+        "alt_text": null
+      }
+    },
+    {
+      "id": "acc_text_p08",
+      "media_type": "TEXT",
+      "caption": "다음 주 금토 가족 여행이라 집이 비는데 그동안 고양이 밥 줄 사람 있나요",
+      "timestamp": "2026-11-22T10:34:00+0000",
+      "username": "jinnie.txt",
+      "permalink": "sample://acc_text/p08",
+      "sample_extra": {
+        "location": null,
+        "alt_text": null
+      }
+    }
+  ]
+}

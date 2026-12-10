@@ -31,6 +31,9 @@ export default function PhotoSlider({ post, srcs, label, start = 0 }) {
     setIndex(Math.round(track.scrollLeft / track.clientWidth));
   }
 
+  // 글만 있는 게시물(TEXT)은 사진 칸 없이 글만 보여 줌
+  if (photos.length === 0) return null;
+
   return (
     <div className="post-photos">
       <div className="photo-track" ref={trackRef} onScroll={handleScroll}>

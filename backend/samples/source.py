@@ -131,10 +131,7 @@ class SampleSource:
                     "display_name": acc.data.account.display_name,
                     "is_private": acc.data.account.is_private,
                     "media_count": len(acc.data.media),
-                    "thumbnail_url": (
-                        None if acc.data.account.is_private or not acc.data.media
-                        else self._image_url(acc.account_id, _newest(acc.data.media).image_paths()[0])
-                    ),
+                    "thumbnail_url": self._thumbnail(acc),
                     "valid": True,
                 })
             except SampleError as e:
@@ -205,6 +202,13 @@ class SampleSource:
         if not folder.is_dir() or account_id.startswith("_"):
             raise FileNotFoundError(account_id)
         return folder
+
+    def _thumbnail(self, acc) -> Optional[str]:
+        """계정 목록 썸네일: 사진이 있는 게시물 중 가장 최근 것. 글만 있는 계정이면 None."""
+        if acc.data.account.is_private:
+            return None
+        with_photo = [m for m in acc.data.media if m.image_paths()]
+        return self._image_url(acc.account_id, _newest(with_photo).image_paths()[0]) if with_photo else None
 
     @staticmethod
     def _image_url(account_id: str, rel: str, prefix: str = "") -> str:

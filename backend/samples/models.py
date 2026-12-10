@@ -38,7 +38,8 @@ class Media(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: str
     # VIDEO는 이번 범위에서 제외 (영상 분석은 이후 계획)
-    media_type: Literal["IMAGE", "CAROUSEL_ALBUM"]
+    # TEXT: 사진 없이 글만 있는 게시물 (X·스레드 같은 글 위주 SNS). 인스타그램 API에는 없는 값
+    media_type: Literal["IMAGE", "CAROUSEL_ALBUM", "TEXT"]
     caption: str = ""
     timestamp: datetime
     username: str
@@ -56,7 +57,12 @@ class Media(BaseModel):
 
     @model_validator(mode="after")
     def check_shape(self) -> "Media":
-        if self.media_type == "IMAGE":
+        if self.media_type == "TEXT":
+            if self.media_url or self.children:
+                raise ValueError(f"{self.id}: TEXT(글만 있는 게시물)에는 media_url·children을 쓰지 않음")
+            if not self.caption.strip():
+                raise ValueError(f"{self.id}: TEXT 게시물에는 caption(글)이 필요함")
+        elif self.media_type == "IMAGE":
             if not self.media_url:
                 raise ValueError(f"{self.id}: IMAGE에는 media_url이 필요함")
             if self.children:
@@ -69,6 +75,8 @@ class Media(BaseModel):
         return self
 
     def image_paths(self) -> list[str]:
+        if self.media_type == "TEXT":
+            return []
         if self.media_type == "IMAGE":
             return [self.media_url]  # type: ignore[list-item]
         return [c.media_url for c in self.children or []]

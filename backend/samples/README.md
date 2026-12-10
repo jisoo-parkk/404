@@ -66,6 +66,7 @@ backend/
 
 - 인스타그램 API 필드 이름을 그대로 씀: `id`, `media_type`, `caption`, `timestamp`, `username`, `permalink`, `media_url`, `children`
 - `media_type`: 사진 한 장은 `IMAGE` + `media_url`, 여러 장은 `CAROUSEL_ALBUM` + `children` 2~5개. `VIDEO`는 이번 범위에서 제외
+- 글만 있는 게시물(X·스레드처럼)은 `TEXT`: `media_url`·`children` 없이 `caption`만 씀 (인스타그램 API에는 없는 값). 예시는 `acc_text`
 - `timestamp`는 **UTC**로, 시간대까지 적기: `"2026-10-05T22:42:00+0000"` = 한국 시간 10/6(화) 07:42
   (한국 시간에서 9시간 빼기. 아침 7시대 게시물은 전날 22시대 UTC). 요일은 달력으로 꼭 확인
 - 해시태그·멘션은 별도 칸 없이 `caption` 안에 (서버가 추출)

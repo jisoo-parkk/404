@@ -50,6 +50,7 @@ export default function AccountResult({ analysis, account, onBack, onReset }) {
   function renderPostPhotos(postId) {
     const m = mediaById[postId];
     const photos = m.media_url ? [m.media_url] : (m.children ?? []).map((c) => c.media_url);
+    if (photos.length === 0) return null; // 글만 있는 게시물
     return (
       <div className="thumbs">
         {photos.map((src, i) => (
@@ -70,7 +71,8 @@ export default function AccountResult({ analysis, account, onBack, onReset }) {
         {ids.map((id) => (
           <button key={id} type="button" className="thumb" onClick={() => setPopup({ id, start: 0, fromDetail: false })}
             aria-label={`게시물 ${numberOf(id) || "?"} 크게 보기`}>
-            {thumbOf(id) && <img src={imageUrl(thumbOf(id))} alt="" />}
+            {thumbOf(id) ? <img src={imageUrl(thumbOf(id))} alt="" />
+              : <span className="thumb-text">{mediaById[id]?.caption?.slice(0, 18) || "글"}</span>}
             <span>게시물 {numberOf(id) || "?"}</span>
           </button>
         ))}

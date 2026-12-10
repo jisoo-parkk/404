@@ -214,3 +214,21 @@ def test_api_fresh_first_time_saves_insurance_too(env, monkeypatch):
     monkeypatch.setattr(analysis, "anthropic_caller", lambda: FakeClaude())
     assert TestClient(app).get("/api/accounts/acc_test/analysis?fresh=true").status_code == 200
     assert (out / "acc_test.json").is_file() and (out / "live" / "acc_test.json").is_file()
+
+
+def test_text_post_has_no_image_blocks(env):
+    # 글만 있는 게시물은 사진 없이 문구만 보내고, 사진 수 0장으로 알려 줌
+    d, _ = env
+    m = next(x for x in SampleSource().get_public_media("acc_text") if x.id == "acc_text_p08")
+    calls = []
+
+    def caller(system, messages):
+        calls.append(messages[0]["content"])
+        return json.dumps({"overall": {"risk_level": "low", "summary": "없음"}, "detections": [],
+                           "combined_risks": [], "recommended_actions": [], "limitations": "특이사항 없음"})
+
+    r, _ = analysis.analyze_post(caller, d / "acc_text", "jinnie.txt", m)
+    assert r["post_id"] == "acc_text_p08"
+    blocks = calls[0]
+    assert [b["type"] for b in blocks] == ["text"]
+    assert "첨부한 사진 수: 0장" in blocks[0]["text"] and "EXIF" not in blocks[0]["text"]
