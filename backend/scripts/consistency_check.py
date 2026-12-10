@@ -78,11 +78,20 @@ def report(account_id: str, runs: list[dict]) -> None:
     print(f"계정 종합: {' / '.join(LEVEL_KO.get(x, x) for x in overall)}  →  "
           f"{'같음' if len(set(overall)) == 1 else '다름!'} / 정답 {LEVEL_KO.get(key.get('expected_overall'), '-') if key else '-'}")
     print(f"결합 위험 개수: {combined}  (정답 {len(key.get('combined', [])) if key else '-'}개)")
+    # 위험도 중간 이상인 게시물마다 '고칠 것'이 최소 1개 있는지 (summary-v7 규칙)
+    missing = []
+    for r in runs:
+        targets = {a.get("target", "").split(":")[0] for a in r.get("recommended_actions", [])}
+        miss = [pr["post_id"] for pr in r["post_results"]
+                if post_level(pr) in ("medium", "high") and pr["post_id"] not in targets]
+        missing.append(miss)
+    print(f"중간 이상인데 고칠 것이 없는 게시물: {missing}")
     vers = {(r.get("meta", {}).get("post_prompt_version"), r.get("meta", {}).get("prompt_version")) for r in runs}
     print(f"프롬프트 버전: {vers}")
 
     print("\n[보고서용 요약]")
     print(f"- 게시물 위험도가 {n}번 모두 같은 비율: {same_posts}/{len(post_ids)}")
+    print(f"- 중간 이상 게시물에 고칠 것이 모두 있는 실행: {sum(not m for m in missing)}/{n}")
     if key:
         print(f"- 게시물 위험도 정답 일치: {hit_posts}/{len(post_ids) * n}")
         print(f"- 계정 종합 정답 일치: {sum(x == key.get('expected_overall') for x in overall)}/{n}")
