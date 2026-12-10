@@ -232,3 +232,21 @@ def test_text_post_has_no_image_blocks(env):
     blocks = calls[0]
     assert [b["type"] for b in blocks] == ["text"]
     assert "첨부한 사진 수: 0장" in blocks[0]["text"] and "EXIF" not in blocks[0]["text"]
+
+
+def test_post_overall_recomputed_by_server(env):
+    # AI가 결합 위험은 high로 쓰고 overall은 medium으로 적어도, 서버가 규칙대로 high로 고침
+    d, _ = env
+    m = next(x for x in SampleSource().get_public_media("acc_text") if x.id == "acc_text_p01")
+
+    def caller(system, messages):
+        return json.dumps({
+            "overall": {"risk_level": "medium", "summary": "요약"},
+            "detections": [det("d1", "school_work", "medium"), det("d2", "other", "medium")],
+            "combined_risks": [{"involves": ["d1", "d2"], "inference": "추정", "secondary_harm": "피해", "risk_level": "high"}],
+            "recommended_actions": [{"priority": 1, "action": "delete", "target": "d1", "detail": "삭제"},
+                                    {"priority": 2, "action": "private", "target": "d2", "detail": "제한"}],
+            "limitations": "특이사항 없음"}, ensure_ascii=False)
+
+    r, _ = analysis.analyze_post(caller, d / "acc_text", "jinnie.txt", m)
+    assert r["overall"]["risk_level"] == "high"

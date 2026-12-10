@@ -170,6 +170,10 @@ def analyze_post(caller: Caller, folder: Path, username: str, m: Media) -> tuple
     result, retries = _ask(caller, SYSTEM_PROMPT, content, PostResultAI.model_validate)
     data = result.model_dump()
     data["recommended_actions"].sort(key=lambda a: a["priority"])
+    # 게시물 위험도는 프롬프트의 overall 규칙(항목·결합 위험 중 가장 높은 등급)대로 서버가 다시 계산해요.
+    # AI가 결합 위험은 high로 써 놓고 overall만 medium으로 적는 경우가 있어서 (계정 종합 위험도와 같은 방식)
+    levels = [d["risk_level"] for d in data["detections"]] + [c["risk_level"] for c in data["combined_risks"]]
+    data["overall"]["risk_level"] = max_risk(levels)
     return {"post_id": m.id, **data}, retries
 
 

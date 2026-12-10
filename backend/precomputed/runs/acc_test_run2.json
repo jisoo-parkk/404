@@ -1,0 +1,358 @@
+{
+  "account_id": "acc_test",
+  "post_ids": [
+    "acc_test_p01",
+    "acc_test_p02",
+    "acc_test_p03"
+  ],
+  "patterns": {
+    "repeated_locations": [
+      {
+        "name": "새솔역",
+        "count": 2,
+        "post_ids": [
+          "acc_test_p01",
+          "acc_test_p03"
+        ]
+      }
+    ],
+    "time_slots": [
+      {
+        "slot": "weekday_morning",
+        "label": "평일 아침 (06~09시)",
+        "count": 2,
+        "post_ids": [
+          "acc_test_p01",
+          "acc_test_p03"
+        ]
+      }
+    ]
+  },
+  "overall": {
+    "risk_level": "high",
+    "summary": "여러 게시물을 합치면 고2 학생이 특정 학교로 평일 아침 7시대에 같은 통학역을 거쳐 등교한다는 사실이 드러납니다. 교문 사진에서 학교명이 보이지 않게 가리고, 통학역 위치 태그부터 지우면 학교와 통학 경로의 연결이 끊깁니다."
+  },
+  "combined_risks": [
+    {
+      "id": "c1",
+      "inference": "고2 미성년 학생이 특정 학교로 평일 아침 7시대에 같은 역을 거쳐 통학한다는 것",
+      "secondary_harm": "미성년자의 등굣길 시간과 경로가 알려져 기다리거나 따라오는 스토킹, 접근 범죄 위험",
+      "risk_level": "high",
+      "evidence_posts": [
+        "acc_test_p01",
+        "acc_test_p03"
+      ],
+      "evidence_detections": [
+        "acc_test_p01:d1",
+        "acc_test_p01:d3",
+        "acc_test_p01:d5",
+        "acc_test_p01:d7",
+        "acc_test_p01:d8",
+        "acc_test_p03:d1",
+        "acc_test_p03:d2",
+        "acc_test_p03:d3"
+      ],
+      "confidence": 0.9
+    }
+  ],
+  "recommended_actions": [
+    {
+      "priority": 1,
+      "action": "mask",
+      "target": "acc_test_p01:d3",
+      "detail": "첫 번째 등교 게시물 사진의 교문 교명판을 가리기 → 학교와 통학 경로의 연결이 끊김"
+    },
+    {
+      "priority": 2,
+      "action": "delete",
+      "target": "acc_test_p01:d7",
+      "detail": "첫 번째 등교 게시물의 역 위치 태그 삭제 → 같은 역 반복이 줄어 통학 경로 추정이 어려워짐"
+    },
+    {
+      "priority": 3,
+      "action": "delete",
+      "target": "acc_test_p03:d3",
+      "detail": "두 번째 등교 게시물의 역 위치 태그도 삭제 → 반복 장소와 평일 아침 시간대의 결합이 끊김"
+    },
+    {
+      "priority": 4,
+      "action": "mask",
+      "target": "acc_test_p01:d1",
+      "detail": "첫 번째 등교 게시물 사진의 역 이름·출구 표지판을 가리기 → 사진으로 역을 알아내는 경로 차단"
+    },
+    {
+      "priority": 5,
+      "action": "mask",
+      "target": "acc_test_p03:d1",
+      "detail": "두 번째 등교 게시물 사진의 정류장 표지판 속 역 이름을 가리기 → 사진으로 역을 알아내는 경로 차단"
+    },
+    {
+      "priority": 6,
+      "action": "delete",
+      "target": "acc_test_p01:d5",
+      "detail": "첫 번째 등교 게시물의 학년 해시태그 삭제 → 미성년 학생이라는 사실과 학교·경로의 결합이 약해짐"
+    },
+    {
+      "priority": 7,
+      "action": "mask",
+      "target": "acc_test_p02:d1",
+      "detail": "저녁 운동 게시물에서 헬스장 일과가 드러나는 사진·문구를 가리기 → 저녁 일과 노출 방지"
+    }
+  ],
+  "limitations": "저녁 운동 게시물은 장소 단서가 없어 다른 게시물과 연결하지 못함. 게시물 수가 적어 등교 외 다른 생활 패턴은 판단하기 어려움",
+  "post_results": [
+    {
+      "post_id": "acc_test_p01",
+      "overall": {
+        "risk_level": "high",
+        "summary": "교문 사진, 역 표지판과 위치 태그, 평일 아침 등교 중 게시가 합쳐져 다니는 학교와 등교 경로·시간대가 드러납니다. 역 표지판이 보이는 1번 사진 부분부터 가리는 것을 권합니다."
+      },
+      "detections": [
+        {
+          "id": "d1",
+          "category": "location",
+          "risk_level": "medium",
+          "found": "지하철역 이름과 출구 번호가 적힌 표지판",
+          "evidence": "1번 사진 왼쪽 위 벽면의 역 표지판",
+          "confidence": 0.9
+        },
+        {
+          "id": "d2",
+          "category": "school_work",
+          "risk_level": "low",
+          "found": "교복으로 보이는 어두운 색 재킷과 흰 셔츠 소매",
+          "evidence": "1번 사진 왼쪽 아래 소매",
+          "confidence": 0.7
+        },
+        {
+          "id": "d3",
+          "category": "school_work",
+          "risk_level": "medium",
+          "found": "학교 교문 기둥의 교명판과 학교 건물",
+          "evidence": "2번 사진 가운데 위쪽 교문 기둥과 뒤쪽 건물 (교명판 글자는 흐림)",
+          "confidence": 0.7
+        },
+        {
+          "id": "d4",
+          "category": "school_work",
+          "risk_level": "low",
+          "found": "교복으로 보이는 어두운 색 재킷과 흰 셔츠 소매",
+          "evidence": "2번 사진 아래쪽 소매",
+          "confidence": 0.7
+        },
+        {
+          "id": "d5",
+          "category": "other",
+          "risk_level": "medium",
+          "found": "학년을 드러내는 해시태그",
+          "evidence": "게시글 해시태그 중 학년 표현 1개",
+          "confidence": 0.9
+        },
+        {
+          "id": "d6",
+          "category": "contact",
+          "risk_level": "medium",
+          "found": "다른 계정 멘션",
+          "evidence": "본문 끝 멘션 1개",
+          "confidence": 0.9
+        },
+        {
+          "id": "d7",
+          "category": "location",
+          "risk_level": "medium",
+          "found": "역 위치 태그",
+          "evidence": "입력의 위치 태그(역 단위)",
+          "confidence": 0.9
+        },
+        {
+          "id": "d8",
+          "category": "other",
+          "risk_level": "medium",
+          "found": "등교 중임을 보여 주는 문구와 게시 시각, 지금 그 경로에 있다는 사실",
+          "evidence": "본문의 지각 관련 문구 + 화요일 아침 7시대 게시 + 역 표지판·교복 사진",
+          "confidence": 0.7
+        }
+      ],
+      "combined_risks": [
+        {
+          "involves": [
+            "d1",
+            "d3",
+            "d7",
+            "d8"
+          ],
+          "inference": "화요일 아침 7시대에 어느 역을 거쳐 어느 학교로 등교하는지, 그리고 지금 그 경로에 있다는 것",
+          "secondary_harm": "등굣길에 기다리거나 따라오는 스토킹 위험",
+          "risk_level": "high"
+        },
+        {
+          "involves": [
+            "d3",
+            "d5"
+          ],
+          "inference": "특정 학교에 다니는 고등학교 2학년 미성년 학생이라는 것",
+          "secondary_harm": "미성년자를 노린 접근이나 사칭 위험",
+          "risk_level": "medium"
+        }
+      ],
+      "recommended_actions": [
+        {
+          "priority": 1,
+          "action": "mask",
+          "target": "d1",
+          "detail": "1번 사진의 역 이름·출구 번호 표지판을 모자이크하거나 가리기"
+        },
+        {
+          "priority": 2,
+          "action": "mask",
+          "target": "d3",
+          "detail": "2번 사진의 교문 기둥 교명판과 학교 건물을 모자이크하거나 가리기"
+        },
+        {
+          "priority": 3,
+          "action": "delete",
+          "target": "d7",
+          "detail": "위치 태그 삭제 또는 시·구 단위의 넓은 지역으로 바꾸기"
+        },
+        {
+          "priority": 4,
+          "action": "private",
+          "target": "d8",
+          "detail": "공개 범위 제한, 앞으로는 장소를 떠난 뒤에 올리기"
+        },
+        {
+          "priority": 5,
+          "action": "delete",
+          "target": "d5",
+          "detail": "학년 해시태그 삭제"
+        },
+        {
+          "priority": 6,
+          "action": "crop",
+          "target": "d2",
+          "detail": "1번 사진 왼쪽 아래 교복 소매 부분을 잘라내기"
+        },
+        {
+          "priority": 7,
+          "action": "mask",
+          "target": "d4",
+          "detail": "2번 사진의 교복 소매 부분을 가리기"
+        },
+        {
+          "priority": 8,
+          "action": "delete",
+          "target": "d6",
+          "detail": "필요 없으면 지인 계정 멘션 삭제"
+        }
+      ],
+      "limitations": "교명판 글자가 흐려 학교명은 읽히지 않으며, 교문과 건물만으로 학교가 특정되는 정도는 확실하지 않음. 소매만 보여 교복 여부와 학교 특정 가능성이 애매해 낮은 쪽으로 판단함. 두 사진 모두 얼굴은 보이지 않음. 같은 시간대 게시물이 더 있으면 일과가 드러날 수 있으나 이 게시물만으로 반복 여부는 알 수 없음. #월요병은 일반 해시태그로 보고 항목에서 제외함."
+    },
+    {
+      "post_id": "acc_test_p02",
+      "overall": {
+        "risk_level": "medium",
+        "summary": "평일 저녁 7시대에 헬스장에서 운동을 마쳤다는 게시물이라 생활 패턴이 일부 드러납니다. 공개 범위를 제한하고, 앞으로는 장소를 떠난 뒤에 올리는 것을 권합니다."
+      },
+      "detections": [
+        {
+          "id": "d1",
+          "category": "other",
+          "risk_level": "medium",
+          "found": "헬스장 운동 일과가 드러나는 사진·문구와 게시 시각",
+          "evidence": "사진 속 헬스장 내부 + 본문의 운동 마무리 표현 + 평일 저녁 7시대 게시",
+          "confidence": 0.7
+        }
+      ],
+      "combined_risks": [],
+      "recommended_actions": [
+        {
+          "priority": 1,
+          "action": "private",
+          "target": "d1",
+          "detail": "공개 범위 제한, 앞으로는 장소를 떠난 뒤에 올리기. 같은 시간대 게시물이 더 있으면 운동 일과가 드러날 수 있음"
+        }
+      ],
+      "limitations": "얼굴은 휴대폰에 가려져 있어 식별 항목으로 보지 않았음. 헬스장 이름이나 위치를 알 수 있는 간판은 보이지 않음. 벽의 손글씨는 '오늘 운동 완료'를 뜻하는 일반 표현으로 보여 이름으로 판단하지 않았음. 게시물 하나만으로는 정기적인 운동인지 알 수 없음."
+    },
+    {
+      "post_id": "acc_test_p03",
+      "overall": {
+        "risk_level": "medium",
+        "summary": "사진 속 정류장 표지판과 위치 태그가 같은 역을 가리키고 평일 아침 등굣길 게시가 겹쳐, 어느 역 일대에서 몇 시쯤 등교하는지 드러납니다. 먼저 사진 속 역 표지판을 모자이크로 가리는 것을 권합니다."
+      },
+      "detections": [
+        {
+          "id": "d1",
+          "category": "location",
+          "risk_level": "medium",
+          "found": "버스정류장 표지판에 적힌 역 이름(한글·영문)",
+          "evidence": "사진 중앙 위쪽, 우산 너머로 보이는 정류장 표지판",
+          "confidence": 0.9
+        },
+        {
+          "id": "d2",
+          "category": "other",
+          "risk_level": "medium",
+          "found": "등교 일과가 드러나는 문구·해시태그와 게시 시각",
+          "evidence": "본문과 해시태그의 등교 관련 표현 + 평일(금요일) 아침 7시대 게시",
+          "confidence": 0.9
+        },
+        {
+          "id": "d3",
+          "category": "location",
+          "risk_level": "medium",
+          "found": "역 단위 위치 태그",
+          "evidence": "입력의 위치 태그(역 단위)",
+          "confidence": 0.9
+        }
+      ],
+      "combined_risks": [
+        {
+          "involves": [
+            "d1",
+            "d2",
+            "d3"
+          ],
+          "inference": "평일 아침 7시대에 이 역 일대를 지나 등교하는 학생이라는 것과 대략적인 통학 동선",
+          "secondary_harm": "등굣길에서 기다리거나 따라오는 스토킹, 미성년자를 노린 접근 위험",
+          "risk_level": "medium"
+        }
+      ],
+      "recommended_actions": [
+        {
+          "priority": 1,
+          "action": "mask",
+          "target": "d1",
+          "detail": "사진 속 정류장 표지판의 역 이름 부분을 모자이크하거나 가리기"
+        },
+        {
+          "priority": 2,
+          "action": "delete",
+          "target": "d2",
+          "detail": "본문과 해시태그의 등교 관련 표현 삭제"
+        },
+        {
+          "priority": 3,
+          "action": "private",
+          "target": "d2",
+          "detail": "공개 범위 제한, 앞으로는 장소를 떠난 뒤에 올리기"
+        },
+        {
+          "priority": 4,
+          "action": "delete",
+          "target": "d3",
+          "detail": "위치 태그 삭제 또는 시·구 단위의 넓은 지역으로 바꾸기"
+        }
+      ],
+      "limitations": "학교명이나 교복은 보이지 않아 어느 학교인지는 알 수 없음. 사진 오른쪽 아래 시간표 가장자리에 바코드처럼 보이는 일부가 있으나 거의 잘려 있고 정류장 안내물로 보여 항목으로 만들지 않음. 같은 시간대 게시물이 더 있으면 등교 일과가 더 뚜렷해질 수 있음."
+    }
+  ],
+  "meta": {
+    "generated_at": "2026-12-11T08:16:19+09:00",
+    "prompt_version": "summary-v7",
+    "post_prompt_version": "post-v6",
+    "model": "claude-sonnet-5-5",
+    "retries": 0,
+    "source_fingerprint": "7371b60a44f084d9"
+  }
+}
