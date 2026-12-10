@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { scrollToSection } from "../scroll";
 import toast from "react-hot-toast";
 import { analyzePhoto } from "../api";
 import PostResult from "../results/result";
@@ -72,7 +73,7 @@ export default function PhotoCheck() {
       await wait(1800);
       setPhase(null);
       setResult(data);
-      window.scrollTo({ top: 0 }); // 결과 페이지 맨 위부터
+      scrollToSection("photo", false); // 결과 페이지 맨 위부터
     } catch (err) {
       setErrorMsg(err.message);
       setPhase("error");
@@ -82,7 +83,7 @@ export default function PhotoCheck() {
   // 결과 페이지 → 입력 페이지 (고른 사진·글은 그대로 남김)
   function backToInput() {
     setResult(null);
-    window.scrollTo({ top: 0 });
+    scrollToSection("photo", false);
   }
 
   // 처음부터 다시 (사진·글·체크 전부 지움)
@@ -92,7 +93,7 @@ export default function PhotoCheck() {
     setText("");
     setAgreed(false);
     setResult(null);
-    window.scrollTo({ top: 0 });
+    scrollToSection("photo", false);
   }
 
   return (
@@ -104,7 +105,8 @@ export default function PhotoCheck() {
 
       {/* ---------- 입력 페이지 ---------- */}
       {!result && (
-      <section className="card">
+      <section className="card photo-input">
+        <div className="photo-left">
         {/* 사진 고르기 + 미리보기 */}
         {photos.length > 0 && (
           <div className="preview-grid">
@@ -126,7 +128,9 @@ export default function PhotoCheck() {
           </label>
         )}
         <p className="sub">분석에만 사용되며, 분석이 끝나면 서버에 저장되지 않습니다</p>
+        </div>
 
+        <div className="photo-right">
         {/* 게시글 문구 */}
         <label className="field-label" htmlFor="post-text">
           게시글 문구 <span>(선택)</span>
@@ -148,6 +152,7 @@ export default function PhotoCheck() {
         <button type="button" className="btn-primary" onClick={handleAnalyze} disabled={!agreed || phase !== null}>
           분석하기
         </button>
+        </div>
       </section>
 
       )}

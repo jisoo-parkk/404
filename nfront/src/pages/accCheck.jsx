@@ -7,6 +7,7 @@ import AddAccount from "../results/AddAccount";
 import AccountProfile from "../results/AccountProfile";
 import AccountResult from "../results/AccountResult";
 import Analyzing from "../results/Analyzing";
+import { scrollToSection } from "../scroll";
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)); // ms만큼 기다리기
 
@@ -27,7 +28,7 @@ export default function AccountCheck() {
 
   function goStep(next) {
     setStep(next);
-    window.scrollTo({ top: 0 });
+    scrollToSection("account", false);
   }
 
   // 계정 추가

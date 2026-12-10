@@ -263,7 +263,8 @@ export default function AccountResult({ analysis, account, onBack, onReset }) {
       {/* 5. 분석 한계 */}
       {limitations && (
         <p className="limit">
-          {limitations} AI가 모든 위험을 찾지는 못하니 아래 체크리스트도 확인해 주세요.
+          {/[.!?。]$/.test(limitations.trim()) ? limitations.trim() : `${limitations.trim()}.`} AI가 모든 위험을 찾지는
+          못하니 아래 체크리스트도 확인해 주세요.
         </p>
       )}
 

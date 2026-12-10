@@ -1,30 +1,48 @@
-const INK = "#2B1D14";
-const THREAD = "#A3271F";
-const PAPER = "#FFFAF0";
+import { THEME } from "../theme";
 
-// 손으로 그린 듯 살짝 떨리는 선 효과 (id는 그림마다 다르게)
-function Rough({ id, scale = 2 }) {
+const DETECTIVE = THEME === "detective";
+const INK = DETECTIVE ? "#1B2541" : "#33405A";
+const THREAD = DETECTIVE ? "#E03131" : "#4263EB";
+const PAPER = "#FFFFFF";
+
+// 선 효과 자리 (지금은 떨림 없이 깔끔한 선. 손그림 느낌을 원하면 scale 값을 2 정도로)
+function Rough({ id }) {
   return (
     <defs>
       <filter id={id}>
         <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" />
-        <feDisplacementMap in="SourceGraphic" scale={scale} />
+        <feDisplacementMap in="SourceGraphic" scale={0} />
       </filter>
     </defs>
   );
 }
 
-// 로고: 중절모 + 돋보기
+// 로고: 둥근 사각형 안의 돋보기 (그라데이션) / 탐정안: 남색 사각형 + 중절모 + 돋보기
 export function LogoMark({ size = 28 }) {
+  if (DETECTIVE) {
+    return (
+      <svg aria-hidden="true" width={size} height={size} viewBox="0 0 32 32">
+        <rect width="32" height="32" rx="9" fill="#1B2541" />
+        <path d="M7 14.5c3-1.4 15-1.4 18 0" stroke="#F4C95D" strokeWidth="2" strokeLinecap="round" fill="none" />
+        <path d="M10.5 14c0-4.5 2-6.5 5.5-6.5s5.5 2 5.5 6.5" fill="#F4C95D" />
+        <circle cx="15" cy="20.5" r="3.6" fill="none" stroke="#fff" strokeWidth="2.2" />
+        <path d="M17.8 23.3l3.4 3.4" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+        <circle cx="25" cy="7" r="2.2" fill="#E03131" />
+      </svg>
+    );
+  }
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 64 64" fill="none" stroke={INK}
-      strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M8 30 Q32 23 56 30" />
-      <path d="M17 28 C16 14 22 9 32 9 C42 9 48 14 47 28" />
-      <path d="M24 12 Q32 17 40 12" />
-      <path d="M17 23 Q32 27 47 23" />
-      <circle cx="34" cy="44" r="9" />
-      <path d="M27 51 L19 59" strokeWidth="4.4" />
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 32 32">
+      <defs>
+        <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#4C6EF5" />
+          <stop offset="1" stopColor="#7048E8" />
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="9" fill="url(#logo-grad)" />
+      <circle cx="14.5" cy="14.5" r="6.2" fill="none" stroke="#fff" strokeWidth="2.6" />
+      <path d="M19.2 19.2l4.8 4.8" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" />
+      <circle cx="14.5" cy="14.5" r="2" fill="#FFD43B" />
     </svg>
   );
 }
