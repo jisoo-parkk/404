@@ -1,0 +1,158 @@
+{
+  "account_id": "acc_control",
+  "post_ids": [
+    "acc_control_p01",
+    "acc_control_p02",
+    "acc_control_p03",
+    "acc_control_p05",
+    "acc_control_p04"
+  ],
+  "patterns": {
+    "repeated_locations": [],
+    "time_slots": []
+  },
+  "overall": {
+    "risk_level": "low",
+    "summary": "여러 게시물을 합쳐도 학교·직장, 사는 곳, 통학 경로처럼 특정되는 정보는 확인되지 않았습니다."
+  },
+  "combined_risks": [],
+  "recommended_actions": [],
+  "limitations": "위치 태그가 모두 도·광역시 단위로 넓고 반복되는 장소나 시간대가 없음. 여행 게시물이 여러 개지만 사는 동네 단서가 없어 집을 비운 시간과 장소를 추정하기 어려움.",
+  "post_results": [
+    {
+      "post_id": "acc_control_p01",
+      "overall": {
+        "risk_level": "low",
+        "summary": "도 단위의 넓은 위치 태그 하나만 확인되며, 사진과 문구에서 신원이나 사는 곳을 특정할 정보는 없습니다. 위치 태그는 그대로 두어도 위험이 낮지만, 신경 쓰인다면 삭제를 권합니다."
+      },
+      "detections": [
+        {
+          "id": "d1",
+          "category": "location",
+          "risk_level": "low",
+          "found": "도 단위의 넓은 지역 위치 태그",
+          "evidence": "입력의 위치 태그(시·도 단위)",
+          "confidence": 0.9
+        }
+      ],
+      "combined_risks": [],
+      "recommended_actions": [
+        {
+          "priority": 1,
+          "action": "delete",
+          "target": "d1",
+          "detail": "필요하지 않다면 위치 태그 삭제. 유지하더라도 도 단위의 넓은 지역이라 위험은 낮음"
+        }
+      ],
+      "limitations": "사진에는 바다, 하늘, 모래사장만 보이고 사람·간판·건물 등 장소를 특정할 단서는 없음. 게시글이 지난 여름 사진을 정리한 것이라 실시간 위치 노출이나 생활 패턴 단서로 보지 않음."
+    },
+    {
+      "post_id": "acc_control_p02",
+      "overall": {
+        "risk_level": "low",
+        "summary": "유명 관광지로 보이는 다리 야경 사진과 시·구 단위의 넓은 위치 태그만 있어 방문한 지역 정도가 드러나며 위험은 낮습니다. 필요하다면 공개 범위를 제한하고, 앞으로는 장소를 떠난 뒤에 올리는 것을 권합니다."
+      },
+      "detections": [
+        {
+          "id": "d1",
+          "category": "location",
+          "risk_level": "low",
+          "found": "유명 관광지로 보이는 현수교와 해안 도시 야경",
+          "evidence": "사진 중앙의 다리 전체와 왼쪽의 고층 건물 야경",
+          "confidence": 0.7
+        },
+        {
+          "id": "d2",
+          "category": "location",
+          "risk_level": "low",
+          "found": "넓은 지역 단위의 위치 태그",
+          "evidence": "입력의 위치 태그(시·구 단위)",
+          "confidence": 0.9
+        }
+      ],
+      "combined_risks": [
+        {
+          "involves": [
+            "d1",
+            "d2"
+          ],
+          "inference": "사진 속 풍경과 위치 태그가 같은 지역을 가리켜 그 지역의 명소 일대에 있었다는 것이 서로 확인됨",
+          "secondary_harm": "방문 지역과 대략적인 시기가 알려질 수 있으나 특정 지점이 아니라 피해 가능성은 낮음",
+          "risk_level": "low"
+        }
+      ],
+      "recommended_actions": [
+        {
+          "priority": 1,
+          "action": "private",
+          "target": "d1",
+          "detail": "필요하면 공개 범위를 친구 공개로 제한하고, 앞으로는 장소를 떠난 뒤에 올리기"
+        },
+        {
+          "priority": 2,
+          "action": "delete",
+          "target": "d2",
+          "detail": "위치 태그 삭제 (이미 넓은 지역 단위라 위험은 낮으며 유지해도 무방함)"
+        }
+      ],
+      "limitations": "사진 속 다리가 많은 사람이 찾는 관광지로 보여 low로 판단함. 문구의 '언제 봐도'가 자주 가는 생활 반경을 뜻하는지, 지금 그곳에 있다는 뜻인지는 확실하지 않아 실시간 위치나 생활 패턴 항목은 만들지 않음. 사진 파일 정보(EXIF)는 제공되지 않아 분석하지 못함."
+    },
+    {
+      "post_id": "acc_control_p03",
+      "overall": {
+        "risk_level": "low",
+        "summary": "눈에 띄는 개인정보 노출이 확인되지 않았습니다."
+      },
+      "detections": [],
+      "combined_risks": [],
+      "recommended_actions": [],
+      "limitations": "특이사항 없음"
+    },
+    {
+      "post_id": "acc_control_p05",
+      "overall": {
+        "risk_level": "low",
+        "summary": "눈에 띄는 개인정보 노출이 확인되지 않았습니다. 사진은 기차 창밖의 일반적인 논밭과 산 풍경이고, 문구도 일반적인 여행 이야기입니다."
+      },
+      "detections": [],
+      "combined_risks": [],
+      "recommended_actions": [],
+      "limitations": "창밖 풍경이 특정 지역임을 알려 주는 간판, 건물명, 이정표는 보이지 않음. 문구가 지금 그곳에 있다는 뜻인지 확실하지 않아 실시간 위치 항목은 만들지 않음."
+    },
+    {
+      "post_id": "acc_control_p04",
+      "overall": {
+        "risk_level": "low",
+        "summary": "도 단위의 넓은 위치 태그 외에 신원이나 사는 곳을 특정할 정보는 확인되지 않았습니다. 꼭 필요하지 않다면 위치 태그를 삭제하는 것을 권합니다."
+      },
+      "detections": [
+        {
+          "id": "d1",
+          "category": "location",
+          "risk_level": "low",
+          "found": "도 단위의 넓은 지역 위치 태그",
+          "evidence": "입력의 위치 태그(도 단위)",
+          "confidence": 0.9
+        }
+      ],
+      "combined_risks": [],
+      "recommended_actions": [
+        {
+          "priority": 1,
+          "action": "delete",
+          "target": "d1",
+          "detail": "위치 태그 삭제. 유지하더라도 지금처럼 도 단위의 넓은 지역만 쓰고, 여행지에서는 장소를 떠난 뒤에 올리기"
+        }
+      ],
+      "limitations": "사진 속 산 정상 풍경이 특정 산으로 식별될 수 있는지는 확실하지 않음. 게시 시각이 일출 직후라 실시간 게시일 수도 있지만, 문구에 지금 그곳에 있다는 표현이 없어 별도 항목으로 만들지 않음. 사진 파일 정보(EXIF)는 제공되지 않아 분석하지 못함"
+    }
+  ],
+  "meta": {
+    "generated_at": "2026-12-11T04:24:20+09:00",
+    "prompt_version": "summary-v7",
+    "post_prompt_version": "post-v6",
+    "model": "claude-sonnet-5-5",
+    "retries": 0,
+    "source_fingerprint": "ff5dacab98c94e90"
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "account_id": "acc_control",
+  "post_ids": [
+    "acc_control_p01",
+    "acc_control_p02",
+    "acc_control_p03",
+    "acc_control_p05",
+    "acc_control_p04"
+  ],
+  "patterns": {
+    "repeated_locations": [],
+    "time_slots": []
+  },
+  "overall": {
+    "risk_level": "low",
+    "summary": "여러 게시물을 합쳐도 특정되는 정보가 확인되지 않았습니다."
+  },
+  "combined_risks": [],
+  "recommended_actions": [],
+  "limitations": "특이사항 없음",
+  "post_results": [
+    {
+      "post_id": "acc_control_p01",
+      "overall": {
+        "risk_level": "low",
+        "summary": "도 단위의 넓은 위치 태그만 확인되어 개인을 특정할 가능성은 낮습니다. 굳이 필요하지 않다면 위치 태그를 삭제하는 것을 권합니다."
+      },
+      "detections": [
+        {
+          "id": "d1",
+          "category": "location",
+          "risk_level": "low",
+          "found": "넓은 지역 단위의 위치 태그",
+          "evidence": "입력의 위치 태그(시·도 단위)",
+          "confidence": 0.9
+        }
+      ],
+      "combined_risks": [],
+      "recommended_actions": [
+        {
+          "priority": 1,
+          "action": "delete",
+          "target": "d1",
+          "detail": "필요 없으면 위치 태그 삭제. 남기려면 지금처럼 시·도 단위의 넓은 지역만 유지하기"
+        }
+      ],
+      "limitations": "사진에는 사람, 간판, 글자가 없어 풍경만으로 장소를 특정하기 어려움. 사진 파일 정보(EXIF)는 제공되지 않아 분석하지 못함. 문구가 지난 여름 사진이라고 밝혀 게시 시각은 실시간 위치 노출로 보지 않음."
+    },
+    {
+      "post_id": "acc_control_p02",
+      "overall": {
+        "risk_level": "low",
+        "summary": "유명 관광지 다리 야경과 시·도 단위 위치 태그가 같은 지역을 가리키지만, 넓은 지역이라 개인을 특정하기는 어렵습니다. 걱정되면 공개 범위를 제한하고 여행을 마친 뒤에 올리는 것을 권합니다."
+      },
+      "detections": [
+        {
+          "id": "d1",
+          "category": "location",
+          "risk_level": "low",
+          "found": "유명 관광지로 보이는 다리 야경과 멀리 보이는 도심 건물",
+          "evidence": "사진 중앙의 조명 켜진 현수교와 왼쪽 가장자리의 고층 건물들",
+          "confidence": 0.7
+        },
+        {
+          "id": "d2",
+          "category": "location",
+          "risk_level": "low",
+          "found": "시·도 단위의 넓은 지역 위치 태그",
+          "evidence": "입력의 위치 태그(시·도 단위)",
+          "confidence": 0.9
+        }
+      ],
+      "combined_risks": [
+        {
+          "involves": [
+            "d1",
+            "d2"
+          ],
+          "inference": "게시자가 특정 광역시의 유명 관광지 부근에 다녀왔거나 머물고 있다는 것",
+          "secondary_harm": "여행 중 집을 비웠다는 사실이 짐작될 수 있으나 범위가 넓어 피해 가능성은 낮음",
+          "risk_level": "low"
+        }
+      ],
+      "recommended_actions": [
+        {
+          "priority": 1,
+          "action": "private",
+          "target": "d1",
+          "detail": "유명 관광지라 위험은 낮지만, 실시간 위치가 걱정되면 공개 범위 제한, 앞으로는 장소를 떠난 뒤에 올리기"
+        },
+        {
+          "priority": 2,
+          "action": "delete",
+          "target": "d2",
+          "detail": "위치 태그 삭제 (꼭 필요하면 시·도 단위의 넓은 지역만 유지)"
+        }
+      ],
+      "limitations": "사진만으로는 촬영 장소를 확정하기 어렵고 위치 태그와 일치하는지만 확인했음. 지금 그곳에 있는지 문구로는 알 수 없어 게시 시각 항목은 만들지 않았음. 사진 파일 정보(EXIF)는 제공되지 않아 분석하지 못했음."
+    },
+    {
+      "post_id": "acc_control_p03",
+      "overall": {
+        "risk_level": "low",
+        "summary": "눈에 띄는 개인정보 노출이 확인되지 않았습니다."
+      },
+      "detections": [],
+      "combined_risks": [],
+      "recommended_actions": [],
+      "limitations": "특이사항 없음"
+    },
+    {
+      "post_id": "acc_control_p05",
+      "overall": {
+        "risk_level": "low",
+        "summary": "눈에 띄는 개인정보 노출이 확인되지 않았습니다. 사진은 기차 창밖의 일반적인 들판과 산 풍경이고, 문구와 해시태그도 개인을 특정하지 않습니다."
+      },
+      "detections": [],
+      "combined_risks": [],
+      "recommended_actions": [],
+      "limitations": "특이사항 없음"
+    },
+    {
+      "post_id": "acc_control_p04",
+      "overall": {
+        "risk_level": "low",
+        "summary": "도 단위의 넓은 위치 태그 외에는 개인을 특정할 만한 정보가 확인되지 않았습니다. 위치를 굳이 밝힐 필요가 없다면 위치 태그를 삭제하는 것을 권합니다."
+      },
+      "detections": [
+        {
+          "id": "d1",
+          "category": "location",
+          "risk_level": "low",
+          "found": "도 단위의 넓은 지역 위치 태그",
+          "evidence": "입력의 위치 태그(도 단위)",
+          "confidence": 0.9
+        }
+      ],
+      "combined_risks": [],
+      "recommended_actions": [
+        {
+          "priority": 1,
+          "action": "delete",
+          "target": "d1",
+          "detail": "위치 태그 삭제 (유지하려면 지금처럼 도 단위의 넓은 지역으로만 표시)"
+        }
+      ],
+      "limitations": "사진에는 얼굴, 글자, 간판이 없고 산 정상과 구름 풍경만 보여 정확한 장소는 특정하기 어려움. 문구에 '지금'이나 '도착' 같은 표현이 없고 사진 파일 정보(EXIF)도 제공되지 않아, 게시 시각이 실제 촬영 시각과 가까운지는 알 수 없음. 그래서 실시간 위치 노출 항목은 만들지 않음."
+    }
+  ],
+  "meta": {
+    "generated_at": "2026-12-11T04:25:01+09:00",
+    "prompt_version": "summary-v7",
+    "post_prompt_version": "post-v6",
+    "model": "claude-sonnet-5-5",
+    "retries": 0,
+    "source_fingerprint": "ff5dacab98c94e90"
+  }
+}
