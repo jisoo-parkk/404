@@ -1,0 +1,509 @@
+{
+  "account_id": "acc_text",
+  "post_ids": [
+    "acc_text_p01",
+    "acc_text_p02",
+    "acc_text_p03",
+    "acc_text_p04",
+    "acc_text_p05",
+    "acc_text_p06",
+    "acc_text_p07",
+    "acc_text_p08"
+  ],
+  "patterns": {
+    "repeated_locations": [],
+    "time_slots": [
+      {
+        "slot": "weekday_night",
+        "label": "평일 밤 (21~24시)",
+        "count": 3,
+        "post_ids": [
+          "acc_text_p02",
+          "acc_text_p04",
+          "acc_text_p07"
+        ]
+      },
+      {
+        "slot": "weekday_morning",
+        "label": "평일 아침 (06~09시)",
+        "count": 2,
+        "post_ids": [
+          "acc_text_p01",
+          "acc_text_p06"
+        ]
+      },
+      {
+        "slot": "weekend_day",
+        "label": "주말 낮 (09~17시)",
+        "count": 2,
+        "post_ids": [
+          "acc_text_p03",
+          "acc_text_p05"
+        ]
+      }
+    ]
+  },
+  "overall": {
+    "risk_level": "high",
+    "summary": "여러 게시물을 합치면 평일 밤 알바를 마치고 귀가하는 시간대와 사는 동네, 집 앞 편의점이 함께 드러납니다. 먼저 거주 동네가 적힌 게시물의 해당 문구를 지우면 귀가 경로, 집을 비운 날짜와 사는 곳이 이어지는 것을 끊을 수 있습니다."
+  },
+  "combined_risks": [
+    {
+      "id": "c1",
+      "inference": "평일 밤 10시대에 알바를 마치고 귀가하며, 사는 동네와 집 바로 앞 편의점까지 알 수 있는 사람이라는 것",
+      "secondary_harm": "늦은 밤 귀갓길이나 집 앞에서 기다리거나 따라오는 스토킹 위험",
+      "risk_level": "high",
+      "evidence_posts": [
+        "acc_text_p02",
+        "acc_text_p04",
+        "acc_text_p07"
+      ],
+      "evidence_detections": [
+        "acc_text_p02:d1",
+        "acc_text_p04:d1",
+        "acc_text_p04:d2",
+        "acc_text_p07:d1"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "id": "c2",
+      "inference": "특정 카페 지점에서 평일 밤과 주말 낮에 반복해 알바하는 사람이라는 것과 근무 요일·시간대",
+      "secondary_harm": "퇴근 시간에 맞춰 일터 앞에서 기다리거나 찾아오는 스토킹 위험",
+      "risk_level": "high",
+      "evidence_posts": [
+        "acc_text_p02",
+        "acc_text_p03",
+        "acc_text_p07"
+      ],
+      "evidence_detections": [
+        "acc_text_p02:d1",
+        "acc_text_p03:d1",
+        "acc_text_p03:d2",
+        "acc_text_p07:d1",
+        "acc_text_p07:d2"
+      ],
+      "confidence": 0.7
+    },
+    {
+      "id": "c3",
+      "inference": "특정 대학교에 다니며 월요일 아침 8시대에 등교해 1교시에 출석하는 학생이라는 것",
+      "secondary_harm": "등굣길이나 학교 정문 근처에서 기다리거나 따라오는 스토킹 위험",
+      "risk_level": "high",
+      "evidence_posts": [
+        "acc_text_p01",
+        "acc_text_p06"
+      ],
+      "evidence_detections": [
+        "acc_text_p01:d1",
+        "acc_text_p01:d2",
+        "acc_text_p06:d1",
+        "acc_text_p06:d2"
+      ],
+      "confidence": 0.9
+    },
+    {
+      "id": "c4",
+      "inference": "사는 동네와 집 앞 편의점이 알려진 상태에서 가족 여행으로 집이 비는 날짜와 반려동물만 남는다는 것",
+      "secondary_harm": "빈집 침입이나 절도 위험, 반려동물 안전 위험",
+      "risk_level": "high",
+      "evidence_posts": [
+        "acc_text_p04",
+        "acc_text_p08"
+      ],
+      "evidence_detections": [
+        "acc_text_p04:d1",
+        "acc_text_p04:d2",
+        "acc_text_p08:d1"
+      ],
+      "confidence": 0.7
+    }
+  ],
+  "recommended_actions": [
+    {
+      "priority": 1,
+      "action": "delete",
+      "target": "acc_text_p04:d1",
+      "detail": "밤 게시물에서 거주 동네 이름 문구 삭제(집 앞 편의점 언급도 함께 수정) → 귀가 시간대와 사는 곳, 집 비는 날짜와 사는 곳의 연결이 끊어짐"
+    },
+    {
+      "priority": 2,
+      "action": "delete",
+      "target": "acc_text_p01:d1",
+      "detail": "월요일 아침 게시물에서 대학교 이름과 정문 언덕 언급 삭제 → 학교와 평일 아침 등교 시간대의 연결이 끊어짐"
+    },
+    {
+      "priority": 3,
+      "action": "delete",
+      "target": "acc_text_p07:d2",
+      "detail": "평일 밤 게시물에서 알바 카페 상호와 지점명 삭제 → 일하는 지점과 근무 시간대의 연결이 끊어짐"
+    },
+    {
+      "priority": 4,
+      "action": "delete",
+      "target": "acc_text_p02:d1",
+      "detail": "수요일 밤 게시물에서 알바 종료 후 귀가 중이라는 실시간 문구 삭제 → 퇴근·귀가 시간 추정이 어려워짐"
+    },
+    {
+      "priority": 5,
+      "action": "delete",
+      "target": "acc_text_p03:d1",
+      "detail": "주말 낮 게시물의 카페 지점 위치 태그 삭제 → 알바 근무지 특정이 어려워짐"
+    },
+    {
+      "priority": 6,
+      "action": "mask",
+      "target": "acc_text_p06:d1",
+      "detail": "등교 게시물 사진에서 대학교 이름이 보이는 표지석 부분 가리기 → 학교와 등교 시간대의 연결이 끊어짐"
+    },
+    {
+      "priority": 7,
+      "action": "delete",
+      "target": "acc_text_p08:d1",
+      "detail": "일요일 저녁 게시물에서 집이 비는 날짜와 반려동물만 남는다는 문구 삭제 → 집을 비운 시간 추정이 어려워짐"
+    }
+  ],
+  "limitations": "알바 카페의 지점이 위치 태그가 있는 카페와 같은 곳인지는 문구만으로 확실하지 않음. 가족 여행의 실제 기간과 사는 동네의 정확한 위치 범위는 알 수 없음.",
+  "post_results": [
+    {
+      "post_id": "acc_text_p01",
+      "overall": {
+        "risk_level": "high",
+        "summary": "대학교 이름과 정문 언급, 평일 아침 등교 시간대 게시가 합쳐져 다니는 학교와 등교 시간대가 드러납니다. 본문의 학교 이름과 정문 언급부터 지우는 것을 권합니다."
+      },
+      "detections": [
+        {
+          "id": "d1",
+          "category": "school_work",
+          "risk_level": "medium",
+          "found": "대학교 이름과 정문 언덕 언급",
+          "evidence": "본문 중 대학교 이름 형태 1개와 정문 언급",
+          "confidence": 0.9
+        },
+        {
+          "id": "d2",
+          "category": "other",
+          "risk_level": "medium",
+          "found": "1교시 지각 직전이라는 등교 일과와 게시 시각",
+          "evidence": "본문 속 1교시 지각 직전 표현 + 월요일 아침 8시대 게시",
+          "confidence": 0.7
+        }
+      ],
+      "combined_risks": [
+        {
+          "involves": [
+            "d1",
+            "d2"
+          ],
+          "inference": "월요일 아침 8시대에 특정 대학교 정문 쪽으로 등교 중이며 1교시 수업이 있다는 것",
+          "secondary_harm": "등굣길에 기다리거나 따라오는 스토킹 위험, 학교 정문 부근에서의 원치 않는 접근",
+          "risk_level": "high"
+        }
+      ],
+      "recommended_actions": [
+        {
+          "priority": 1,
+          "action": "delete",
+          "target": "d1",
+          "detail": "본문에서 대학교 이름과 정문 언급을 지우거나 일반적인 표현으로 바꾸기"
+        },
+        {
+          "priority": 2,
+          "action": "private",
+          "target": "d2",
+          "detail": "공개 범위 제한, 앞으로는 장소를 떠난 뒤에 올리기"
+        }
+      ],
+      "limitations": "게시 시각이 실제 등교 중인 시점과 같은지는 확실하지 않음. 이 게시물만으로는 같은 시간대에 반복해서 등교하는지 알 수 없음. 같은 시간대 게시물이 더 있으면 일과가 드러날 수 있음."
+    },
+    {
+      "post_id": "acc_text_p02",
+      "overall": {
+        "risk_level": "medium",
+        "summary": "알바를 마치고 귀가하는 중이라는 문구와 수요일 밤 10시대 게시 시각이 합쳐져, 그 시각에 이동 중이며 알바 일과가 있다는 사실이 드러납니다. 공개 범위를 친구 공개나 비공개로 제한하고, 앞으로는 귀가한 뒤에 올리는 것을 권합니다."
+      },
+      "detections": [
+        {
+          "id": "d1",
+          "category": "other",
+          "risk_level": "medium",
+          "found": "알바 종료 후 귀가 중이라는 실시간 이동 상황과 알바 일과",
+          "evidence": "본문의 알바 종료·귀가 중 표현 + 수요일 밤 10시대 게시",
+          "confidence": 0.9
+        }
+      ],
+      "combined_risks": [],
+      "recommended_actions": [
+        {
+          "priority": 1,
+          "action": "private",
+          "target": "d1",
+          "detail": "공개 범위를 친구 공개나 비공개로 제한하기. 앞으로는 귀가한 뒤에 올리고, 같은 시간대 게시물이 쌓이지 않게 주의하기"
+        }
+      ],
+      "limitations": "알바 장소, 집 위치, 이동 경로는 문구에 드러나지 않아 위험을 medium으로 봄. 같은 시간대 게시물이 더 있으면 퇴근 시간대와 일과가 드러날 수 있으나 이 게시물만으로는 반복 여부를 알 수 없음."
+    },
+    {
+      "post_id": "acc_text_p03",
+      "overall": {
+        "risk_level": "high",
+        "summary": "카페 지점 위치 태그와 '알바 중' 문구, 토요일 오후 게시 시각이 합쳐져 어느 매장에서 어느 시간대에 일하는지 드러납니다. 위치 태그부터 삭제하는 것을 권합니다."
+      },
+      "detections": [
+        {
+          "id": "d1",
+          "category": "location",
+          "risk_level": "medium",
+          "found": "카페 지점 위치 태그",
+          "evidence": "입력의 위치 태그(가게 단위)",
+          "confidence": 0.9
+        },
+        {
+          "id": "d2",
+          "category": "other",
+          "risk_level": "medium",
+          "found": "지금 일하는 중임이 드러나는 문구와 게시 시각",
+          "evidence": "본문의 '알바 중' 표현 + 주말 오후 2시대 게시",
+          "confidence": 0.9
+        }
+      ],
+      "combined_risks": [
+        {
+          "involves": [
+            "d1",
+            "d2"
+          ],
+          "inference": "주말 오후 2시대에 특정 카페 지점에서 아르바이트 중이라는 것",
+          "secondary_harm": "근무 중인 매장으로 찾아오는 스토킹이나 원치 않는 접근, 근무 시간대 파악 위험",
+          "risk_level": "high"
+        }
+      ],
+      "recommended_actions": [
+        {
+          "priority": 1,
+          "action": "delete",
+          "target": "d1",
+          "detail": "위치 태그 삭제 또는 시·구 단위의 넓은 지역으로 바꾸기"
+        },
+        {
+          "priority": 2,
+          "action": "private",
+          "target": "d2",
+          "detail": "공개 범위 제한, 앞으로는 근무를 마치고 장소를 떠난 뒤에 올리기"
+        }
+      ],
+      "limitations": "사진은 커피 잔과 테이블 위주이며 얼굴, 간판, 글자 등 개인정보는 보이지 않음. 위치 태그의 매장이 실제 근무지인지는 문구로만 추정함. 같은 시간대 게시물이 더 있어야 근무 일과가 반복되는지 알 수 있음. 사진 오른쪽 위의 어두운 사각형은 내용을 확인할 수 없음."
+    },
+    {
+      "post_id": "acc_text_p04",
+      "overall": {
+        "risk_level": "high",
+        "summary": "동네 이름과 '집 바로 앞 편의점'이라는 문구가 합쳐져 거주 동네와 집의 대략적인 위치가 드러납니다. 동네 이름과 집 앞 편의점을 언급한 문구를 먼저 삭제하는 것을 권합니다."
+      },
+      "detections": [
+        {
+          "id": "d1",
+          "category": "location",
+          "risk_level": "medium",
+          "found": "거주 동네 이름",
+          "evidence": "본문 첫머리의 동네 이름 1개",
+          "confidence": 0.9
+        },
+        {
+          "id": "d2",
+          "category": "location",
+          "risk_level": "medium",
+          "found": "집 바로 앞에 있는 편의점",
+          "evidence": "본문 중 '집 앞 편의점'을 가리키는 표현",
+          "confidence": 0.9
+        }
+      ],
+      "combined_risks": [
+        {
+          "involves": [
+            "d1",
+            "d2"
+          ],
+          "inference": "해당 동네 안의 특정 편의점 바로 앞에 산다는 것",
+          "secondary_harm": "집 근처에서 기다리거나 찾아오는 스토킹, 방문 피해",
+          "risk_level": "high"
+        }
+      ],
+      "recommended_actions": [
+        {
+          "priority": 1,
+          "action": "delete",
+          "target": "d1",
+          "detail": "본문에서 동네 이름 표현 삭제"
+        },
+        {
+          "priority": 2,
+          "action": "delete",
+          "target": "d2",
+          "detail": "본문에서 집 앞 편의점을 언급한 부분 삭제"
+        }
+      ],
+      "limitations": "편의점 상호는 적혀 있지 않아 위치가 얼마나 좁게 특정되는지 확실하지 않음. 그래서 d2를 medium으로 판단함. 게시 시각이 일과와 관련 있는지는 이 게시물만으로 알 수 없음."
+    },
+    {
+      "post_id": "acc_text_p05",
+      "overall": {
+        "risk_level": "low",
+        "summary": "눈에 띄는 개인정보 노출이 확인되지 않았습니다."
+      },
+      "detections": [],
+      "combined_risks": [],
+      "recommended_actions": [],
+      "limitations": "특이사항 없음"
+    },
+    {
+      "post_id": "acc_text_p06",
+      "overall": {
+        "risk_level": "medium",
+        "summary": "대학교 이름이 적힌 표지석 사진과 월요일 아침 등교 게시가 합쳐져 다니는 학교와 등교 시간대가 드러납니다. 사진 속 학교명 표지석 부분을 가리거나 잘라내는 것을 권합니다."
+      },
+      "detections": [
+        {
+          "id": "d1",
+          "category": "school_work",
+          "risk_level": "medium",
+          "found": "대학교 이름이 한글과 영문으로 적힌 표지석",
+          "evidence": "1번 사진 중앙의 큰 표지석 전체",
+          "confidence": 0.9
+        },
+        {
+          "id": "d2",
+          "category": "other",
+          "risk_level": "medium",
+          "found": "등교 일과가 드러나는 시간 해시태그와 게시 시각, 1교시 출석 문구",
+          "evidence": "게시글 해시태그 중 등교 관련 1개 + 본문 1교시 출석 언급 + 평일 아침 8시대 게시",
+          "confidence": 0.9
+        }
+      ],
+      "combined_risks": [
+        {
+          "involves": [
+            "d1",
+            "d2"
+          ],
+          "inference": "월요일 아침 8시대에 특정 대학교로 등교해 1교시 수업을 듣는다는 것",
+          "secondary_harm": "등굣길이나 강의 시간에 맞춰 기다리거나 따라오는 스토킹 위험",
+          "risk_level": "high"
+        }
+      ],
+      "recommended_actions": [
+        {
+          "priority": 1,
+          "action": "mask",
+          "target": "d1",
+          "detail": "표지석의 학교명(한글·영문) 부분을 모자이크하거나 가리기, 또는 학교명이 보이지 않는 사진으로 바꾸기"
+        },
+        {
+          "priority": 2,
+          "action": "delete",
+          "target": "d2",
+          "detail": "등교 관련 해시태그와 1교시 출석을 알리는 문구 삭제"
+        },
+        {
+          "priority": 3,
+          "action": "private",
+          "target": "d2",
+          "detail": "공개 범위 제한, 앞으로는 장소를 떠난 뒤에 올리기"
+        }
+      ],
+      "limitations": "게시물 하나만으로는 같은 시간대 등교가 반복되는지 알 수 없음. 같은 시간대 게시물이 더 있으면 일과가 드러날 수 있음. 학년이나 학과 정보는 확인되지 않음"
+    },
+    {
+      "post_id": "acc_text_p07",
+      "overall": {
+        "risk_level": "high",
+        "summary": "알바하는 카페 지점명과 목요일 저녁 근무 시간대가 합쳐져 언제 어디서 일하는지 드러납니다. 근무 요일·시간대 문구를 지우는 것부터 권합니다."
+      },
+      "detections": [
+        {
+          "id": "d1",
+          "category": "other",
+          "risk_level": "medium",
+          "found": "알바 근무 요일과 시간대가 드러나는 문구와 게시 시각",
+          "evidence": "본문 첫 줄의 목요일 저녁 알바 시간대 + 수요일 밤 10시대 게시",
+          "confidence": 0.9
+        },
+        {
+          "id": "d2",
+          "category": "school_work",
+          "risk_level": "medium",
+          "found": "알바하는 카페의 상호와 지점명",
+          "evidence": "본문 둘째 줄의 카페 상호와 지점명 표현",
+          "confidence": 0.9
+        }
+      ],
+      "combined_risks": [
+        {
+          "involves": [
+            "d1",
+            "d2"
+          ],
+          "inference": "특정 카페 지점에서 목요일 저녁 시간대에 일한다는 것(근무지와 근무 시간)",
+          "secondary_harm": "해당 시간에 매장으로 찾아오는 스토킹이나 원치 않는 접근, 매장 직원을 사칭한 접근 위험",
+          "risk_level": "high"
+        }
+      ],
+      "recommended_actions": [
+        {
+          "priority": 1,
+          "action": "delete",
+          "target": "d1",
+          "detail": "본문에서 근무 요일·시간대 문구 삭제 (구체적인 시간은 DM으로 따로 안내)"
+        },
+        {
+          "priority": 2,
+          "action": "private",
+          "target": "d1",
+          "detail": "공개 범위를 친구 공개로 제한, 앞으로는 근무 일정을 공개 게시물에 올리지 않기"
+        },
+        {
+          "priority": 3,
+          "action": "delete",
+          "target": "d2",
+          "detail": "본문에서 카페 상호와 지점명 삭제 (지점 정보는 DM으로 확인한 사람에게만 안내)"
+        }
+      ],
+      "limitations": "알바가 정기 근무인지 일회성 대타인지 알 수 없고, 게시 시각(수요일 밤)이 근무 시간대와 직접 맞물리는지도 확실하지 않음. 카페 지점명이 작성자의 근무지로 해석되어 school_work로 분류했으며, 가게 위치로 보면 location에 걸칠 수 있음"
+    },
+    {
+      "post_id": "acc_text_p08",
+      "overall": {
+        "risk_level": "medium",
+        "summary": "다음 주 금요일과 토요일에 가족 모두 집을 비운다는 일정이 공개되어 빈집 시간이 드러납니다. 여행 일정과 집이 빈다는 문구를 삭제하고, 돌봄은 아는 사람에게 직접 부탁하는 것을 권합니다."
+      },
+      "detections": [
+        {
+          "id": "d1",
+          "category": "other",
+          "risk_level": "medium",
+          "found": "가족 여행으로 집이 비는 날짜와 집에 반려동물만 남는다는 정보",
+          "evidence": "게시글 본문 전체(다음 주 금·토 부재 일정, 집 비움, 반려동물 돌봄 요청)",
+          "confidence": 0.9
+        }
+      ],
+      "combined_risks": [],
+      "recommended_actions": [
+        {
+          "priority": 1,
+          "action": "delete",
+          "target": "d1",
+          "detail": "여행 일정과 집이 빈다는 문구 삭제. 고양이 돌봄은 믿을 수 있는 지인에게 메시지로 직접 부탁하고, 공개 게시글로는 올리지 않기"
+        }
+      ],
+      "limitations": "게시글에 집 주소나 동네가 드러나지 않아 이것만으로 사는 곳을 특정하기는 어려움. 다른 게시물이나 프로필 정보와 합쳐지면 빈집 시간이 알려질 수 있음. 위험 등급이 medium과 high 사이에서 애매했지만 집 위치가 드러나지 않아 낮은 쪽으로 정함. 게시 시각 자체는 일과와 관련이 없다고 봄."
+    }
+  ],
+  "meta": {
+    "generated_at": "2026-12-11T08:02:52+09:00",
+    "prompt_version": "summary-v7",
+    "post_prompt_version": "post-v6",
+    "model": "claude-sonnet-5-5",
+    "retries": 1,
+    "source_fingerprint": "9a06d9248061be2c"
+  }
+}
