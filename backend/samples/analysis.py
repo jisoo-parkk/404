@@ -11,6 +11,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+from concurrent.futures import ThreadPoolExecutor
 import os
 import sys
 from collections import defaultdict
@@ -49,6 +50,12 @@ class AnalysisError(Exception):
 def default_precomputed_dir() -> Path:
     env = os.environ.get("PRECOMPUTED_DIR")
     return Path(env) if env else BACKEND_DIR / "precomputed"
+
+
+def live_dir() -> Path:
+    """웹에서 [계정 점검하기]로 새로 분석한 결과를 두는 곳 (깃에 올리지 않음).
+    precomputed/{계정}.json 은 AI가 실패할 때 쓰는 '보험'이라 웹 점검이 덮어쓰지 않아요."""
+    return default_precomputed_dir() / "live"
 
 
 def model_name() -> str:
@@ -236,13 +243,13 @@ def analyze_account(account_id: str, caller: Optional[Caller] = None,
         raise AnalysisError("공개 게시물이 없어요.")
     caller = caller or anthropic_caller()
 
-    retries = 0
-    post_results = []
+    # 게시물별 분석은 서로 상관없어서 3개씩 동시에 보내요 (기다리는 시간 단축). 순서는 그대로 유지.
     for i, m in enumerate(media, 1):
         log(f"  ① 게시물별 분석 {i}/{len(media)}: {m.id}")
-        r, n = analyze_post(caller, folder, info["username"], m)
-        post_results.append(r)
-        retries += n
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        done = list(pool.map(lambda m: analyze_post(caller, folder, info["username"], m), media))
+    post_results = [r for r, _ in done]
+    retries = sum(n for _, n in done)
     patterns = compute_patterns(media)
     log("  ② 계정 종합 분석")
     summary, n = summarize(caller, info["username"], media, post_results, patterns)

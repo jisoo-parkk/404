@@ -5,3 +5,5 @@ __pycache__/
 .vscode/
 node_modules/
 .pytest_cache/
+# 웹에서 새로 점검한 결과 (보험 결과 precomputed/*.json 은 올림)
+backend/precomputed/live/

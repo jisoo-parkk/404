@@ -80,8 +80,8 @@ export default function AccountCheck() {
   async function runAnalysis() {
     setPhase("loading");
     try {
-      // 저장된 결과는 바로 오기 때문에, 화면이 깜빡이지 않게 최소 1초는 보여 줌
-      const [result] = await Promise.all([getAccountAnalysis(account.account_id), wait(1000)]);
+      // 항상 AI로 새로 분석 (실패하면 서버가 저장된 결과로 대신함). 화면이 깜빡이지 않게 최소 1초는 보여 줌
+      const [result] = await Promise.all([getAccountAnalysis(account.account_id, true), wait(1000)]);
       setAnalysis(result);
       // 목록 카드에 "마지막 점검" 표시용으로 위험도와 날짜만 저장
       updateMyAccounts(
@@ -145,7 +145,8 @@ export default function AccountCheck() {
           key={phase === "error" ? "error" : "run"}
           status={phase}
           title="계정을 점검하고 있어요"
-          hint="처음 점검하는 계정은 1분 넘게 걸릴 수 있어요"
+          hint="게시물을 하나씩 살펴보고 있어요. 1분 정도 걸려요"
+          pace={0.02}
           error={errorMsg}
           onRetry={runAnalysis}
           onCancel={() => setPhase(null)}

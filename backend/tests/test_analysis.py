@@ -107,7 +107,9 @@ def test_full_analysis(env):
     r = analyze_account("acc_test", caller=fake)
     assert len(fake.calls) == 4  # 게시물 3 + 종합 1
     # ① 호출에 사진, 위치 태그, 한국 시간이 들어감
-    p01_msg = fake.calls[0][1][0]["content"]
+    # 게시물 분석은 동시에 보내서 호출 순서가 바뀔 수 있음 → 내용으로 p01 호출을 찾음
+    post_msgs = [m[0]["content"] for s, m in fake.calls if s != SUMMARY_SYSTEM_PROMPT]
+    p01_msg = next(c for c in post_msgs if "2026-10-06(화) 07:42" in c[-1]["text"])
     assert sum(b["type"] == "image" for b in p01_msg) == 2
     assert "위치 태그: 새솔역" in p01_msg[-1]["text"] and "2026-10-06(화) 07:42" in p01_msg[-1]["text"]
     # ② 호출에는 사진이 없고 전역 탐지 id와 반복 패턴이 들어감
@@ -176,3 +178,39 @@ def test_api_without_saved_result_and_no_key(env, monkeypatch):
     monkeypatch.setattr(analysis, "BACKEND_DIR", Path("/nonexistent"))  # .env 를 못 찾게
     r = TestClient(app).get("/api/accounts/acc_test/analysis")
     assert r.status_code == 503 and "ANTHROPIC_API_KEY" in r.json()["detail"]
+
+
+def test_api_fresh_runs_ai_and_keeps_insurance(env, monkeypatch):
+    # [계정 점검하기] = fresh: 저장된 결과가 있어도 AI를 새로 돌리고, 보험 파일은 그대로 둠
+    from main import app
+    d, out = env
+    save_result(analyze_account("acc_test", caller=FakeClaude()))
+    insurance = (out / "acc_test.json").read_text(encoding="utf-8")
+    fake = FakeClaude()
+    monkeypatch.setattr(analysis, "anthropic_caller", lambda: fake)
+    r = TestClient(app).get("/api/accounts/acc_test/analysis?fresh=true")
+    assert r.status_code == 200 and len(fake.calls) == 4
+    assert (out / "live" / "acc_test.json").is_file()
+    assert (out / "acc_test.json").read_text(encoding="utf-8") == insurance
+    # 다시 보기(fresh 없음)는 마지막 점검 결과를 AI 없이 돌려줌
+    monkeypatch.setattr(analysis, "anthropic_caller", lambda: (_ for _ in ()).throw(AssertionError("AI 호출하면 안 됨")))
+    assert TestClient(app).get("/api/accounts/acc_test/analysis").status_code == 200
+
+
+def test_api_fresh_falls_back_to_saved_when_ai_fails(env, monkeypatch):
+    from main import app
+    save_result(analyze_account("acc_test", caller=FakeClaude()))
+
+    def broken(system, messages):
+        raise AnalysisError("Claude API 오류: 연결 실패")
+    monkeypatch.setattr(analysis, "anthropic_caller", lambda: broken)
+    r = TestClient(app).get("/api/accounts/acc_test/analysis?fresh=true")
+    assert r.status_code == 200 and r.json()["combined_risks"][0]["id"] == "c1"  # 보험 결과
+
+
+def test_api_fresh_first_time_saves_insurance_too(env, monkeypatch):
+    from main import app
+    d, out = env
+    monkeypatch.setattr(analysis, "anthropic_caller", lambda: FakeClaude())
+    assert TestClient(app).get("/api/accounts/acc_test/analysis?fresh=true").status_code == 200
+    assert (out / "acc_test.json").is_file() and (out / "live" / "acc_test.json").is_file()

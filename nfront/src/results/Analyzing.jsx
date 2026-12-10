@@ -12,17 +12,18 @@
 import { useEffect, useState } from "react";
 import { MagnifierDone, MagnifierTrail, PhotoError } from "./Drawings";
 
-export default function Analyzing({ status, title, hint, error, onRetry, onCancel }) {
+export default function Analyzing({ status, title, hint, error, onRetry, onCancel, pace = 0.07 }) {
   const [progress, setProgress] = useState(0);
 
-  // 0.3초마다 남은 거리의 7%씩 채움 → 90%에 가까워질수록 느려짐
+  // 0.3초마다 남은 거리의 pace(기본 7%)씩 채움 → 90%에 가까워질수록 느려짐
+  // 계정 점검은 1분 정도 걸려서 pace를 작게 (천천히 차오름)
   useEffect(() => {
     if (status !== "loading") return;
     const timer = setInterval(() => {
-      setProgress((p) => p + (90 - p) * 0.07);
+      setProgress((p) => p + (90 - p) * pace);
     }, 300);
     return () => clearInterval(timer);
-  }, [status]);
+  }, [status, pace]);
 
   const percent = status === "done" ? 100 : Math.round(progress);
 

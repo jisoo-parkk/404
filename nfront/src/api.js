@@ -54,9 +54,11 @@ export function getAccount(accountId) {
   return request(`/api/accounts/${accountId}`);
 }
 
-// 계정 점검 결과 (저장된 결과가 있으면 바로, 없으면 분석해서 줌 → 오래 걸릴 수 있음)
-export function getAccountAnalysis(accountId) {
-  return request(`/api/accounts/${accountId}/analysis`);
+// 계정 점검 결과
+// fresh = true  : [계정 점검하기] → AI로 새로 분석 (AI가 실패하면 서버가 저장된 결과를 대신 줌)
+// fresh = false : 지난 결과 다시 보기 → 마지막 점검 결과를 바로 불러옴
+export function getAccountAnalysis(accountId, fresh = false) {
+  return request(`/api/accounts/${accountId}/analysis${fresh ? "?fresh=true" : ""}`);
 }
 
 // ---------- 사진점검 ----------

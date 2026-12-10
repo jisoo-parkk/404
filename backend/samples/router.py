@@ -51,14 +51,18 @@ def new_post_candidates(account_id: str):
 
 
 @router.get("/accounts/{account_id}/analysis")
-def account_analysis(account_id: str):
+def account_analysis(account_id: str, fresh: bool = False):
     """내 계정 점검 결과 (② 계정 종합 결과).
 
-    저장된 결과(backend/precomputed/)가 있으면 AI 호출 없이 바로 돌려준다.
-    없으면 그 자리에서 분석해 저장한다 (게시물 수 + 1번 호출, 시간이 걸림).
+    fresh=true ([계정 점검하기] 버튼): 항상 AI로 새로 분석해서 precomputed/live/ 에 저장하고 돌려준다.
+        AI가 실패하면(키 없음, API 오류, 형식 오류) 저장해 둔 precomputed/{계정}.json 을 대신 돌려준다 (보험).
+        화면에는 어느 쪽 결과인지 따로 표시하지 않는다.
+    fresh=false (지난 결과 다시 보기): 마지막 점검 결과(live) → 없으면 저장된 결과 → 없으면 새로 분석.
     샘플이 바뀌어 결과가 오래됐으면 meta.stale = true.
     """
-    from .analysis import AnalysisError, analyze_account, load_result, save_result
+    import logging
+
+    from .analysis import AnalysisError, analyze_account, live_dir, load_result, save_result
 
     src = get_source()
     try:
@@ -70,15 +74,24 @@ def account_analysis(account_id: str):
     if info["account"]["is_private"]:
         raise HTTPException(403, detail="비공개 계정은 분석하지 않아요.")
 
-    saved = load_result(account_id, source=src)
-    if saved is not None:
-        return saved
+    if not fresh:
+        latest = load_result(account_id, source=src, out_dir=live_dir()) or load_result(account_id, source=src)
+        if latest is not None:
+            return latest
     try:
         result = analyze_account(account_id, source=src)
-    except AnalysisError as e:
-        raise HTTPException(503, detail=f"분석할 수 없어요: {e}")
-    save_result(result)
-    return load_result(account_id, source=src)
+    except Exception as e:  # AI 쪽 어떤 실패든 보험 결과로
+        saved = load_result(account_id, source=src)
+        if saved is not None:
+            logging.getLogger("uvicorn.error").warning("%s 새 분석 실패 → 저장된 결과로 대신 보여 줌: %s", account_id, e)
+            return saved
+        if isinstance(e, AnalysisError):
+            raise HTTPException(503, detail=f"분석할 수 없어요: {e}")
+        raise
+    save_result(result, out_dir=live_dir())
+    if load_result(account_id, source=src) is None:
+        save_result(result)  # 처음 분석한 계정이면 보험으로도 남겨 둠
+    return load_result(account_id, source=src, out_dir=live_dir())
 
 
 @router.get("/samples/{account_id}/{rel_path:path}")
