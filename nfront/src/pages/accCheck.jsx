@@ -112,7 +112,7 @@ export default function AccountCheck() {
     <div className="stack">
       <div className="page-title">
         <h1>계정점검</h1>
-        <p>게시물을 하나씩이 아니라, 계정 전체를 합쳐서 드러나는 위험을 확인해요</p>
+        <p>게시물을 하나씩이 아니라, 계정 전체를 종합해 드러나는 위험을 확인해요</p>
       </div>
 
       {step === "mine" && (

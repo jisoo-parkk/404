@@ -184,10 +184,10 @@ export default function AccountResult({ analysis, account, onBack, onReset }) {
         </>
       )}
 
-      {/* 3. 게시물을 합치면 드러나는 위험 */}
+      {/* 3. 게시물을 종합하면 드러나는 위험 */}
       {combined_risks.length > 0 && (
         <>
-          <h2>게시물을 합치면 드러나는 위험</h2>
+          <h2>게시물 종합 위험 분석</h2>
           {combined_risks.map((c) => (
             <article key={c.id} className="card item combined">
               <div className="item-head">
